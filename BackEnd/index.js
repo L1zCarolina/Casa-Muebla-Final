@@ -6,15 +6,15 @@
 // Importar todas las dependencias
 require("dotenv").config(); // Carga variables de entorno desde un archivo .env
 const express = require("express");
-const cors = require("cors"); //ayuda a manejar problemas de seguridad relacionados con solicitudes de diferentes dominios.
-const morgan = require("morgan"); //proporciona información valiosa sobre las solicitudes que llegan a tu API, lo que es crucial para el desarrollo y la depuración.
+const cors = require("cors"); // Ayuda a manejar problemas de seguridad relacionados con solicitudes de diferentes dominios
+const morgan = require("morgan"); // Proporciona información sobre las solicitudes HTTP para debugging
 const path = require("path");
 const fs = require("fs");
 const helmet = require("helmet");
 const rateLimit = require("express-rate-limit");
 
 // Importar middleware de error
-const errorMiddleware = require("./middlewares/error.middleware"); // Importar middleware de error (si existe)
+const errorMiddleware = require("./middlewares/error.middleware");
 
 // Inicializar la aplicación Express
 const app = express();
@@ -27,10 +27,10 @@ app.use(
   }),
 );
 
-// Aplicar rate-limit con exclusión o mayor tolerancia en desarrollo
+// Aplicar rate-limit con mayor tolerancia en desarrollo
 const limiter = rateLimit({
   windowMs: 15 * 60 * 1000,
-  max: process.env.NODE_ENV === "production" ? 100 : 1000, // Aumentado para testing
+  max: process.env.NODE_ENV === "production" ? 100 : 1000,
   message: { error: "Demasiadas peticiones, por favor intente más tarde" },
 });
 
@@ -40,7 +40,7 @@ app.use("/api", limiter);
 // Configurar CORS
 app.use(
   cors({
-    origin: process.env.CORS_ORIGIN || "*", // En producción, especificar dominios permitidos
+    origin: process.env.CORS_ORIGIN || "*",
     methods: ["GET", "POST", "PUT", "DELETE"],
     allowedHeaders: ["Content-Type", "Authorization"],
     credentials: true,
@@ -48,19 +48,23 @@ app.use(
 );
 
 // Configuración de middlewares
-app.use(morgan("dev")); // Registra las solicitudes HTTP para debugging
-app.use(express.json()); // Parsear solicitudes con payloads JSON
-app.use(express.urlencoded({ extended: false })); // Parsear solicitudes con payloads codificados en URL
+app.use(morgan("dev"));
+app.use(express.json());
+app.use(express.urlencoded({ extended: false }));
 
-// Crear directorio de uploads si no existe
-const uploadsDir = path.join(__dirname, "uploads");
-if (!fs.existsSync(uploadsDir)) {
-  fs.mkdirSync(uploadsDir, { recursive: true });
+// Crear directorio de uploads si no existe (compatible con entorno de solo lectura en Vercel)
+const uploadsDir = process.env.VERCEL ? "/tmp/uploads" : path.join(__dirname, "uploads");
+try {
+  if (!fs.existsSync(uploadsDir)) {
+    fs.mkdirSync(uploadsDir, { recursive: true });
+  }
+} catch (err) {
+  console.warn("⚠️ No se pudo crear directorio uploads local:", err.message);
 }
 
-// ✅ Servir archivos estáticos de la carpeta public
+// Servir archivos estáticos de la carpeta public y uploads
 app.use(express.static(path.join(__dirname, "public")));
-app.use("/uploads", express.static(path.join(__dirname, "uploads")));;
+app.use("/uploads", express.static(uploadsDir));
 
 // Importar rutas
 const authRouter = require("./routers/auth.routes");
@@ -108,29 +112,32 @@ app.use("/api/*splat", (req, res) => {
 });
 
 // Ruta fallback solo para la navegación del frontend (SPA)
-app.get("*splat", (req, res) => {
+app.get("/*splat", (req, res) => {
   res.sendFile(path.join(__dirname, "public", "index.html"));
 });
 
-// Middleware de manejo de errores (que debe estar después de todas las rutas)
+// Middleware de manejo de errores (después de todas las rutas)
 app.use(errorMiddleware);
 
-// Iniciar servidor
-const PORT = process.env.PORT || 3001
-app.listen(PORT, () => {
-  console.log(`✅ Servidor corriendo en http://localhost:${PORT}`);
-  console.log(`🌍 Ambiente: ${process.env.NODE_ENV || "desarrollo"}`);
-  console.log(`📁 Archivos estáticos: ${path.join(__dirname, "public")}`);
-  console.log(`📤 Directorio de uploads: ${uploadsDir}`);
-});
+// Iniciar servidor solo en entorno local (en Vercel se exporta app)
+if (!process.env.VERCEL) {
+  const PORT = process.env.PORT || 3001;
+  app.listen(PORT, () => {
+    console.log(`✅ Servidor corriendo en http://localhost:${PORT}`);
+    console.log(`🌍 Ambiente: ${process.env.NODE_ENV || "desarrollo"}`);
+    console.log(`📁 Archivos estáticos: ${path.join(__dirname, "public")}`);
+    console.log(`📤 Directorio de uploads: ${uploadsDir}`);
+  });
+}
 
 // Manejo de errores no capturados
 process.on("uncaughtException", (error) => {
   console.error("❌ Error no capturado:", error);
-  // En producción, aquí se podría enviar el error a un servicio de monitoreo
 });
 
 process.on("unhandledRejection", (reason, promise) => {
   console.error("❌ Promesa rechazada no manejada:", reason);
-  // En producción, aquí se podría enviar el error a un servicio de monitoreo
 });
+
+// Exportar app para Vercel
+module.exports = app;
