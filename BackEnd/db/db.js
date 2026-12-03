@@ -11,10 +11,17 @@ const dbConfig = {
     user: process.env.DB_USER || "root",
     password: process.env.DB_PASSWORD || "",
     database: process.env.DB_NAME || "casa_muebla_carpinteria",
-    port: process.env.DB_PORT || 3306,
+    port: Number(process.env.DB_PORT) || 3306,
     waitForConnections: true,
     connectionLimit: 10,
     queueLimit: 0,
+    // Activa SSL automáticamente cuando DB_SSL=true (obligatorio para TiDB Cloud)
+    ...(process.env.DB_SSL === "true" && {
+        ssl: {
+            minVersion: "TLSv1.2",
+            rejectUnauthorized: true,
+        },
+    }),
 };  
 
 // Crear pool de conexiones para mejor rendimiento
@@ -41,15 +48,11 @@ pool.getConnection((err, connection) => {
         return;
     };
 
-if (connection) {
-    console.log("✅ Conexión a la base de datos MySQL establecida correctamente");
-    connection.release();
+    if (connection) {
+        console.log("✅ Conexión a la base de datos MySQL establecida correctamente");
+        connection.release();
     };
 });
 
-
-// Convertir callbacks a promesas para uso con async/await (opcional)
-// pool.promise() está disponible si se prefiere usar promesas en lugar de callbacks
-
 // Exportar el pool de conexiones
-module.exports = pool
+module.exports = pool;
