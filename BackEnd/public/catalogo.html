@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Casa Muebla Carpintería - Catálogo de Productos</title>
+    
+    <!-- CSS -->
+    <link rel="stylesheet" href="./css/estilos.css">
+    <!-- Iconos -->
+    <script src="https://kit.fontawesome.com/c499d04190.js" crossorigin="anonymous"></script>
+    <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
+    <!-- Librerías para efectos -->
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+</head>
+<body>
+    <!-- Header -->
+    <header>
+        <nav>
+            <div class="nav-bar">
+                <i class='bx bx-menu siderbarOpen'></i>
+                <span class="logo navLogo">
+                    <img src="./images/logo sin fondo.png" alt="Casa Muebla Carpintería">
+                </span>
+            
+                <div class="menu">
+                    <div class="logo-toggle">
+                        <span class="logo">
+                            <img src="./images/logo sin fondo.png" alt="">
+                            <a href="index.html"></a>
+                        </span>
+                        <i class='bx bx-x siderbarClose'></i>
+                    </div>
+    
+                    <ul class="nav-links">
+                        <li><a href="./index.html">Inicio</a></li>
+                        <li><a href="./catalogo.html" class="active">Catálogo</a></li>
+                        <li><a href="./nosotros.html">Nosotros</a></li>
+                        <li><a href="./servicios.html">Servicios</a></li>
+                        <li><a href="./contacto.html">Contacto</a></li>
+                        <li><a href="./mi-cuenta.html">Mi Cuenta</a></li>
+                    </ul>
+                </div>
+    
+                <div class="darkLight-searchBox">
+                    <div class="dark-light">
+                        <i class='bx bx-moon moon'></i>
+                        <i class='bx bx-sun sun'></i>
+                    </div>
+    
+                    <div class="searchBox">
+                        <div class="searchToggle">
+                            <i class='bx bx-x cancel'></i>
+                            <i class='bx bx-search search'></i>
+                        </div>
+                        <div class="search-field">
+                            <input type="text" placeholder="Buscar productos...">
+                            <i class='bx bx-search'></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Banner del Catálogo -->
+    <section class="banner-clean">
+        <h1>Catálogo de Productos</h1>
+        <p>Diseños exclusivos trabajados en madera de primera calidad.</p>
+    </section>
+
+    <!-- Barra de Filtros y Búsqueda -->
+    <section class="filtros-catalogo">
+        <div class="filtros-wrapper">
+            <div class="filtro-busqueda">
+                <input type="text" id="buscar-catalogo" placeholder="Buscar muebles por nombre, madera o detalle...">
+                <i class="fas fa-search"></i>
+            </div>
+            
+            <div class="filtros-selects">
+                <!-- Categoría general -->
+                <select id="filtro-categoria-catalogo" class="select-filtro">
+                    <option value="">Todas las categorías</option>
+                </select>
+    
+                <!-- Filtro por Ambiente / Uso -->
+                <select id="filtro-ambiente-catalogo" class="select-filtro">
+                    <option value="">Todos los ambientes</option>
+                    <option value="Comedor">Comedor</option>
+                    <option value="Dormitorio">Dormitorio</option>
+                    <option value="Living">Living</option>
+                    <option value="Exterior">Exterior</option>
+                    <option value="Oficina">Oficina</option>
+                </select>
+
+                <!-- Ordenamiento -->
+                <select id="filtro-orden-catalogo" class="select-filtro">
+                    <option value="nombre-asc">Nombre (A - Z)</option>
+                    <option value="nombre-desc">Nombre (Z - A)</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Chips / Pills abajo ocupando todo el ancho -->
+        <div id="chips-filtros-activos" class="chips-container"></div>
+    </section>
+
+    <!-- Catálogo de Productos -->
+    <section class="catalogo-productos">
+        <div class="container">
+            <!-- Loading -->
+            <div id="loading-catalogo" class="loading-state">
+                <i class="fas fa-spinner fa-spin fa-2x"></i>
+                <p>Cargando muebles...</p>
+            </div>
+            
+            <!-- Grid de Productos -->
+            <div id="productos-grid" class="productos-grid">
+                <!-- Los productos se cargarán dinámicamente -->
+            </div>
+            
+            <!-- Sin Resultados -->
+            <div id="sin-resultados" class="sin-resultados">
+                <i class="fas fa-search fa-3x"></i>
+                <h3>No se encontraron muebles</h3>
+                <p>Intenta con otros términos de búsqueda o categoría</p>
+            </div>
+
+            <!-- Botón para Cargar Más -->
+            <div class="cargar-mas-container">
+                <button id="btn-cargar-mas" class="btn-cargar-mas">
+                    Ver más productos <i class="fas fa-chevron-down"></i>
+                </button>
+                <p id="contador-productos" class="contador-productos"></p>
+            </div>
+
+            <!-- Banner Promocional: Trabajos a Medida -->
+            <div class="banner-a-medida">
+                <div class="medida-content">
+                    <i class="fas fa-ruler-combined fa-2x"></i>
+                    <div>
+                        <h3>¿Buscas un diseño único o medidas especiales?</h3>
+                        <p>Diseñamos y fabricamos muebles a la medida exacta de tus espacios en maderas seleccionadas (Paraíso, Petiribí, Guatambú, Pino y más).</p>
+                    </div>
+                </div>
+                <a href="https://wa.me/5491112345678?text=Hola%20Casa%20Muebla!%20Quisiera%20consultar%20por%20un%20mueble%20personalizado%20a%20medida." target="_blank" class="btn-medida">
+                    <i class="fab fa-whatsapp"></i> Solicitar a Medida
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Modal de Vista Rápida de Producto -->
+    <div id="modal-producto" class="modal-overlay">
+        <div class="modal-contenido">
+            <button id="cerrar-modal" class="cerrar-modal">&times;</button>
+            <div class="modal-header-logo">
+                <img src="./images/logo sin fondo.png" alt="Casa Muebla Carpintería">
+            </div>
+            <div class="modal-cuerpo">
+                <div class="modal-imagen-container">
+                    <img id="modal-img" src="" alt="Detalle del mueble">
+                </div>
+                <div class="modal-detalles">
+                    <span id="modal-badge-madera" class="badge-madera modal-badge"></span>
+                    <h2 id="modal-titulo" class="modal-titulo"></h2>
+                    <p id="modal-descripcion" class="modal-descripcion"></p>
+                    <div class="modal-especificaciones">
+                        <p><strong>🛠️ Fabricación:</strong> Artesanal a pedido</p>
+                        <p><strong>📐 Medidas:</strong> Personalizables según tu espacio</p>
+                    </div>
+                    <button id="modal-btn-whatsapp" class="btn-cotizar">
+                        <i class="fab fa-whatsapp"></i> Cotizar por WhatsApp
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Botón Flotante de WhatsApp -->
+    <a href="https://wa.me/5491112345678?text=Hola%20Casa%20Muebla,%20quisiera%20hacer%20una%20consulta%20general." class="btn-whatsapp-flotante" target="_blank" title="Consultar por WhatsApp">
+        <i class="fab fa-whatsapp"></i>
+    </a>
+
+    <!-- Footer -->
+    <footer>
+        <div class="contenedor">
+            <p>&copy; 2024 Casa Muebla Carpintería. Todos los derechos reservados.</p>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <script src="./js/script.js"></script>
+    <script src="./js/catalogo.js"></script>
+</body>
+</html>

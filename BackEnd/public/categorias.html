@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel de Administración - Categorías</title>
+    <link rel="stylesheet" href="css/estilos.css"> -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <h2>Gestión de Categorías</h2>
+        
+        <!-- Contenedor para mostrar mensajes de éxito o error -->
+        <div id="mensaje-categoria" class="mensaje-estado" style="display: none;"></div>
+
+        <!-- Formulario de Categoría -->
+        <div class="card">
+            <h3 id="form-title">Agregar Nueva Categoría</h3>
+            <form id="form-categoria">
+                <input type="hidden" id="id_categoria" name="id_categoria">
+                
+                <div class="form-group">
+                    <label for="nombre_categoria">Nombre de la Categoría <span class="required">*</span></label>
+                    <input type="text" id="nombre_categoria" name="nombre_categoria" required maxlength="50" placeholder="Ej: Sillas, Mesas, Camas...">
+                </div>
+
+                <div class="form-group">
+                    <label for="descripcion_categoria">Descripción de la Categoría <span class="required">*</span></label>
+                    <textarea id="descripcion_categoria" name="descripcion_categoria" rows="4" required placeholder="Breve descripción del tipo de muebles que abarca..."></textarea>
+                </div>
+
+                <div class="form-buttons">
+                    <button type="submit" id="btn-submit" class="btn btn-primary">Guardar Categoría</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Tabla de Categorías dinámica -->
+        <div class="card table-card">
+            <h3>Listado de Categorías</h3>
+            <div id="lista-categorias">
+                <!-- El JS inyectará la tabla aquí -->
+            </div>
+        </div>
+    </div>
+
+    <script src="./categorias.js"></script>
+</body>
+</html>

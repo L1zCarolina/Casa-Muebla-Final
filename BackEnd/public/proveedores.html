@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestión de Proveedores - Casa Muebla Carpintería</title>
+    
+    <!-- 🎨 ESTILOS CSS -->
+    <link rel="stylesheet" href="css/estilos.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <!-- 🧭 NAVEGACIÓN -->
+    <nav>
+        <div class="nav-bar">
+            <div class="logo">
+                <img src="images/nav.png" alt="Casa Muebla Carpintería">
+            </div>
+            
+            <div class="nav-links">
+                <ul>
+                    <li><a href="index.html">Inicio</a></li>
+                    <li><a href="admin-panel.html">Panel Admin</a></li>
+                    <li><a href="proveedores.html" class="active">Proveedores</a></li>
+                </ul>
+            </div>
+            
+            <div class="darkLight-searchBox">
+                <div class="dark-light">
+                    <i class="fas fa-moon moon"></i>
+                    <i class="fas fa-sun sun"></i>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 📄 CONTENIDO PRINCIPAL -->
+    <main class="main-content">
+        <!-- 🎯 BANNER DE PÁGINA -->
+        <section class="banner-proveedores">
+            <div class="banner-overlay"></div>
+            <div class="banner-content">
+                <h1>Gestión de Proveedores</h1>
+                <p>Administra los proveedores de materiales para tus proyectos</p>
+            </div>
+        </section>
+
+        <!-- 📝 SECCIÓN DE FORMULARIO -->
+        <section class="seccion-formulario">
+            <div class="container">
+                <div class="card__primary">
+                    <div class="text__card-primary">
+                        <h2>Agregar Nuevo Proveedor</h2>
+                        <p>Complete TODOS los campos - son obligatorios</p>
+                    </div>
+
+                    <!-- 📋 FORMULARIO - TODOS LOS CAMPOS OBLIGATORIOS -->
+                    <form id="form-proveedor" class="formulario-proveedor">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="nombre_proveedor">
+                                    Nombre del Proveedor <span class="required">*</span>
+                                </label>
+                                <input type="text" 
+                                       id="nombre_proveedor" 
+                                       name="nombre_proveedor" 
+                                       required 
+                                       placeholder="Ej: Maderas del Norte S.A.">
+                            </div>
+
+                            <div class="form-group">
+                                <label for="contacto_nombre">
+                                    Nombre de Contacto <span class="required">*</span>
+                                </label>
+                                <input type="text" 
+                                       id="contacto_nombre" 
+                                       name="contacto_nombre" 
+                                       required
+                                       placeholder="Ej: Juan Pérez">
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="contacto_telefono">
+                                    Teléfono <span class="required">*</span>
+                                </label>
+                                <input type="tel" 
+                                       id="contacto_telefono" 
+                                       name="contacto_telefono" 
+                                       required
+                                       placeholder="Ej: 4466-9912">
+                            </div>
+
+                            <div class="form-group">
+                                <label for="contacto_email">
+                                    Email <span class="required">*</span>
+                                </label>
+                                <input type="email" 
+                                       id="contacto_email" 
+                                       name="contacto_email" 
+                                       required
+                                       placeholder="Ej: contacto@proveedor.com">
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="direccion">
+                                Dirección <span class="required">*</span>
+                            </label>
+                            <input type="text" 
+                                   id="direccion" 
+                                   name="direccion" 
+                                   required
+                                   placeholder="Ej: Av. Principal 123, Colonia Centro">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="tipo_material">
+                                Tipo de Material <span class="required">*</span>
+                            </label>
+                            <select id="tipo_material" name="tipo_material" required>
+                                <option value="" disabled selected>Seleccione una opción...</option>
+                                <option value="madera">Madera</option>
+                                <option value="herrajes">Herrajes</option>
+                                <option value="pinturas y barnices">Pinturas y Barnices</option>
+                                <option value="herramientas">Herramientas</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="notas">
+                                Notas Adicionales <span class="required">*</span>
+                            </label>
+                            <textarea id="notas" 
+                                      name="notas" 
+                                      rows="3" 
+                                      required
+                                      placeholder="Información adicional sobre el proveedor..."></textarea>
+                        </div>
+
+                        <div class="form-actions">
+                            <button type="submit" class="boton-panel">
+                                <i class="fas fa-plus"></i>
+                                Agregar Proveedor
+                            </button>
+                            <button type="reset" class="boton-secundario">
+                                <i class="fas fa-times"></i>
+                                Limpiar
+                            </button>
+                        </div>
+                    </form>
+
+                    <!-- 💬 MENSAJES DE ESTADO -->
+                    <div id="mensaje-proveedor" class="mensaje-estado" style="display: none;"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 📊 SECCIÓN DE LISTA -->
+        <section class="seccion-lista">
+            <div class="container">
+                <div class="card__primary">
+                    <div class="text__card-primary">
+                        <h2>Lista de Proveedores</h2>
+                        <p>Proveedores registrados en el sistema</p>
+                    </div>
+
+                    <!-- 📋 CONTENEDOR DE LA TABLA -->
+                    <div id="lista-proveedores" class="lista-container">
+                        <!-- Aquí se cargará la tabla dinámicamente -->
+                        <div class="loading">
+                            <i class="fas fa-spinner fa-spin"></i>
+                            <p>Cargando proveedores...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- 🦶 FOOTER -->
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2024 Casa Muebla Carpintería. Todos los derechos reservados.</p>
+        </div>
+    </footer>
+
+    <!-- ⚡ SCRIPTS JAVASCRIPT -->
+    <script src="js/script.js"></script>
+    <script src="js/proveedores.js"></script>
+</body>
+</html>
