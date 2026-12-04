@@ -2,7 +2,7 @@
 
 document.addEventListener("DOMContentLoaded", () => {
   // Variables globales
-  const API_URL = "http://localhost:3001/api"
+  const API_URL = (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1" ? "http://localhost:3001/api" : "/api")
   let vistaActual = localStorage.getItem("vistaProductos") || "cards"
   let editandoProducto = false;
   let productoEditandoId = null;
@@ -11,6 +11,9 @@ document.addEventListener("DOMContentLoaded", () => {
   const productosSeleccionados = new Set()
   let productosData = [] // ← CACHE DE PRODUCTOS
   
+  const getImgUrl = (img) => (img && img.startsWith("http") ? img : `/uploads/${img}`);
+
+
   // Referencias DOM
   const btnLogout = document.getElementById("btn-logout")
   const panelNavButtons = document.querySelectorAll(".panel-nav-btn")
@@ -266,7 +269,7 @@ document.addEventListener("DOMContentLoaded", () => {
         <div class="producto-imagen">
           ${
             producto.imagen_producto
-              ? `<img src="http://localhost:3001/uploads/${producto.imagen_producto}" alt="${producto.nombre_producto}" onclick="mostrarImagenGrande('http://localhost:3001/uploads/${producto.imagen_producto}')">`
+              ? `<img src="${getImgUrl(producto.imagen_producto)}" alt="${producto.nombre_producto}" onclick="mostrarImagenGrande('${getImgUrl(producto.imagen_producto)}')">`
               : `<div class="sin-imagen"><i class="fas fa-image"></i><span>Sin imagen</span></div>`
           }
         </div>
@@ -324,10 +327,10 @@ document.addEventListener("DOMContentLoaded", () => {
         <td style="text-align: center;">
           ${
             producto.imagen_producto
-              ? `<img src="http://localhost:3001/uploads/${producto.imagen_producto}" 
-                   alt="Imagen" 
-                   style="width: 50px; height: 50px; object-fit: cover; border-radius: 5px; cursor: pointer;"
-                   onclick="mostrarImagenGrande('http://localhost:3001/uploads/${producto.imagen_producto}')">`
+              ? `<img src="${getImgUrl(producto.imagen_producto)}" 
+                  alt="Imagen" 
+                  style="width: 50px; height: 50px; object-fit: cover; border-radius: 5px; cursor: pointer;"
+                  onclick="mostrarImagenGrande('${getImgUrl(producto.imagen_producto)}')">`
               : '<span style="color: #999; font-size: 12px;">Sin imagen</span>'
           }
         </td>
@@ -342,8 +345,8 @@ document.addEventListener("DOMContentLoaded", () => {
         <td style="color: #e8491d; font-weight: bold;">$${Number.parseFloat(producto.precio).toFixed(2)}</td>
         <td style="text-align: center;">
           <span style="background: ${producto.stock > 10 ? "#d4edda" : producto.stock > 0 ? "#fff3cd" : "#f8d7da"}; 
-                       color: ${producto.stock > 10 ? "#155724" : producto.stock > 0 ? "#856404" : "#721c24"}; 
-                       padding: 2px 8px; border-radius: 12px; font-size: 12px;">
+                      color: ${producto.stock > 10 ? "#155724" : producto.stock > 0 ? "#856404" : "#721c24"}; 
+                      padding: 2px 8px; border-radius: 12px; font-size: 12px;">
             ${producto.stock}
           </span>
         </td>
@@ -538,10 +541,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
           imagenActualContainer.style.display = "block"
           imagenActualPreview.innerHTML = `
-            <img src="http://localhost:3001/uploads/${producto.imagen_producto}" 
+            <img src="h${getImgUrl(producto.imagen_producto)}" 
                  alt="Imagen actual" 
                  style="max-width: 150px; border-radius: 5px; cursor: pointer; border: 2px solid #ddd;"
-                 onclick="mostrarImagenGrande('http://localhost:3001/uploads/${producto.imagen_producto}')">
+                 onclick="mostrarImagenGrande${getImgUrl(producto.imagen_producto)}')">
             <p style="font-size: 12px; color: #666; margin-top: 5px;">
               Deja el campo de imagen vacío para mantener la imagen actual
             </p>

@@ -1,4 +1,6 @@
 // ====== PLANTILLAS HTML PARA EL PANEL DE ADMINISTRACIÓN ======
+const getImgUrl = (img) => (img && img.startsWith("http") ? img : `/uploads/${img}`);
+
 
 const AdminTemplates = {
   // ====== PRODUCTOS ======
@@ -19,14 +21,14 @@ const AdminTemplates = {
     <div class="producto-imagen">
       ${
         producto.imagen_producto
-          ? `<img src="http://localhost:3001/uploads/${producto.imagen_producto}" 
-               alt="${producto.nombre_producto}" 
-               onclick="mostrarImagenGrande('http://localhost:3001/uploads/${producto.imagen_producto}')"
-               style="cursor: pointer;">`
+          ? `<img src="Reemplazar por: ${getImgUrl(producto.imagen_producto)}" 
+              alt="${producto.nombre_producto}" 
+              onclick="mostrarImagenGrande('Reemplazar por: ${getImgUrl(producto.imagen_producto)}')"
+              style="cursor: pointer;">`
           : `<div class="sin-imagen">
-               <i class="fas fa-image"></i>
-               <span>Sin imagen</span>
-             </div>`
+              <i class="fas fa-image"></i>
+              <span>Sin imagen</span>
+            </div>`
       }
     </div>
     <div class="producto-info">
@@ -67,10 +69,10 @@ const AdminTemplates = {
     <td style="text-align: center;">
       ${
         producto.imagen_producto
-          ? `<img src="http://localhost:3001/uploads/${producto.imagen_producto}" 
-               alt="Imagen" 
-               style="width: 50px; height: 50px; object-fit: cover; border-radius: 5px; cursor: pointer;"
-               onclick="mostrarImagenGrande('http://localhost:3001/uploads/${producto.imagen_producto}')">`
+          ? `<img src="Reemplazar por: ${getImgUrl(producto.imagen_producto)}" 
+              alt="Imagen" 
+              style="width: 50px; height: 50px; object-fit: cover; border-radius: 5px; cursor: pointer;"
+              onclick="mostrarImagenGrande('Reemplazar por: ${getImgUrl(producto.imagen_producto)}')">`
           : '<span style="color: #999; font-size: 12px;">Sin imagen</span>'
       }
     </td>
@@ -85,8 +87,8 @@ const AdminTemplates = {
     <td style="color: #e8491d; font-weight: bold;">$${Number.parseFloat(producto.precio).toFixed(2)}</td>
     <td style="text-align: center;">
       <span style="background: ${producto.stock > 10 ? "#d4edda" : producto.stock > 0 ? "#fff3cd" : "#f8d7da"}; 
-                   color: ${producto.stock > 10 ? "#155724" : producto.stock > 0 ? "#856404" : "#721c24"}; 
-                   padding: 2px 8px; border-radius: 12px; font-size: 12px;">
+                color: ${producto.stock > 10 ? "#155724" : producto.stock > 0 ? "#856404" : "#721c24"}; 
+                padding: 2px 8px; border-radius: 12px; font-size: 12px;">
         ${producto.stock}
       </span>
     </td>
@@ -102,10 +104,10 @@ const AdminTemplates = {
   `,
 
   imagenActual: (imagen) => `
-    <img src="http://localhost:3001/uploads/${imagen}" 
-         alt="Imagen actual" 
-         style="max-width: 150px; border-radius: 5px; cursor: pointer; border: 2px solid #ddd;"
-         onclick="mostrarImagenGrande('http://localhost:3001/uploads/${imagen}')">
+    <img src="Reemplazar por: ${getImgUrl(imagen)}" 
+        alt="Imagen actual" 
+        style="max-width: 150px; border-radius: 5px; cursor: pointer; border: 2px solid #ddd;"
+        onclick="mostrarImagenGrande('Reemplazar por: ${getImgUrl(imagen)}')">
     <p style="font-size: 12px; color: #666; margin-top: 5px;">
       Deja el campo de imagen vacío para mantener la imagen actual
     </p>
@@ -160,10 +162,10 @@ const AdminTemplates = {
       <td style="text-align: center;">
         ${
           usuario.foto_perfil
-            ? `<img src="http://localhost:3001/uploads/${usuario.foto_perfil}" 
-                 alt="Foto" 
-                 style="width: 40px; height: 40px; object-fit: cover; border-radius: 50%; cursor: pointer;"
-                 onclick="mostrarImagenGrande('http://localhost:3001/uploads/${usuario.foto_perfil}')">`
+            ? `<img src="Reemplazar por: ${getImgUrl(usuario.foto_perfil)}" 
+                alt="Foto" 
+                style="width: 40px; height: 40px; object-fit: cover; border-radius: 50%; cursor: pointer;"
+                onclick="mostrarImagenGrande('Reemplazar por: ${getImgUrl(usuario.foto_perfil)}')">`
             : '<i class="fas fa-user-circle" style="font-size: 40px; color: #ddd;"></i>'
         }
       </td>
@@ -171,7 +173,7 @@ const AdminTemplates = {
       <td>${usuario.email_usuario}</td>
       <td>
         <span style="background: ${usuario.rol === "admin" ? "#dc3545" : "#28a745"}; 
-                     color: white; padding: 2px 8px; border-radius: 12px; font-size: 12px;">
+                    color: white; padding: 2px 8px; border-radius: 12px; font-size: 12px;">
           ${usuario.rol === "admin" ? "Administrador" : "Empleado"}
         </span>
       </td>
@@ -269,7 +271,7 @@ const AdminTemplates = {
 
   // ====== BOTONES DE ACCIÓN ======
   botonesAccion: {
-    editar: (id, tipo) => `
+    editar: (id, tipo) => `s
       <button class="btn-icon btn-editar" onclick="editar${tipo}(${id})" title="Editar ${tipo.toLowerCase()}">
         <i class="fas fa-edit"></i>
       </button>
@@ -302,7 +304,7 @@ const AdminTemplates = {
 
     return `
       <span style="background: ${color.bg}; color: ${color.color}; 
-                   padding: 2px 8px; border-radius: 12px; font-size: 12px;">
+            padding: 2px 8px; border-radius: 12px; font-size: 12px;">
         ${texto}
       </span>
     `

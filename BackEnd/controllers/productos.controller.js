@@ -1,6 +1,12 @@
     /// CONTROLADORES DEL MODULO ///
 
     const db = require("../db/db")
+    
+    // Función auxiliar para obtener URL de Cloudinary o nombre de archivo local
+    const obtenerUrlImagen = (file) => {
+        if (!file) return null;
+        return file.path && file.path.startsWith("http") ? file.path : file.filename;
+    };
 
     //// METODO GET  /////
 
@@ -38,140 +44,155 @@
 
     //// METODO POST  ////
     const storeProduct = (req, res) => {
-        console.log("=== CREAR PRODUCTO ===")
-        console.log("Archivo recibido:", req.file)
-        console.log("Datos del formulario:", req.body)
+        console.log("=== CREAR PRODUCTO ===");
+        const { nombre_producto, descripcion_producto, precio, stock, id_categoria } = req.body;
+        const imagen_producto = obtenerUrlImagen(req.file);  
     
-        const { nombre_producto, descripcion_producto, precio, stock, id_categoria } = req.body
-        const imagen_producto = req.file ? req.file.filename : null
-    
-        // Validación básica de campos obligatorios
-        if (!nombre_producto || !descripcion_producto || !precio || !stock || !id_categoria) {
+        // Validación básica permitiendo stock = 0 (comprueba ausencia o cadena vacía)
+        if (
+            !nombre_producto?.trim() ||
+            !descripcion_producto?.trim() ||
+            precio === undefined || precio === "" ||
+            stock === undefined || stock === "" ||
+            !id_categoria
+        ) {
             return res.status(400).json({
-            error: "Por favor, complete todos los campos del formulario.",
-            })
+            error: "Por favor, complete todos los campos obligatorios del formulario.",
+            });
         }
-    
-        // ← VERIFICAR SI YA EXISTE UN PRODUCTO CON EL MISMO NOMBRE (SIN IMPORTAR MAYÚSCULAS O ESPACIOS)
-        const checkDupSql = "SELECT id_producto FROM productos WHERE LOWER(TRIM(nombre_producto)) = LOWER(TRIM(?))"
+
+    // Verificar si ya existe un producto con el mismo nombre
+        const checkDupSql = "SELECT id_producto FROM productos WHERE LOWER(TRIM(nombre_producto)) = LOWER(TRIM(?))";
         db.query(checkDupSql, [nombre_producto], (dupErr, dupRows) => {
-            if (dupErr) {
-            console.error("Error al verificar duplicados:", dupErr)
-            return res.status(500).json({ error: "Error al verificar duplicados" })
+        if (dupErr) {
+            console.error("Error al verificar duplicados:", dupErr);
+            return res.status(500).json({ error: "Error al verificar duplicados" });
+        }
+
+        if (dupRows.length > 0) {
+            return res.status(409).json({ error: "Ya existe un producto con ese nombre." });
+        }
+
+        const sql =
+            "INSERT INTO productos (nombre_producto, descripcion_producto, precio, stock, id_categoria, imagen_producto) VALUES (?,?,?,?,?,?)";
+
+        db.query(
+            sql,
+            [nombre_producto.trim(), descripcion_producto.trim(), precio, stock, id_categoria, imagen_producto],
+            (error, result) => {
+            if (error) {
+                console.error("Error al crear producto:", error);
+                return res.status(500).json({
+                error: "ERROR: No se pudo agregar el producto",
+                });
             }
 
-            // ← SI ENCUENTRA COINCIDENCIA, FRENA LA CREACIÓN Y AVISA AL FRONTEND
-            if (dupRows.length > 0) {
-            return res.status(409).json({ error: "Ya existe un producto con ese nombre." })
-            }
-    
-            // ← SI NO ESTÁ DUPLICADO, INSERTA EL NUEVO PRODUCTO EN LA BASE DE DATOS
-            const sql =
-            "INSERT INTO productos (nombre_producto, descripcion_producto, precio, stock, id_categoria, imagen_producto) VALUES (?,?,?,?,?,?)"
-    
-            db.query(
-            sql,
-            [nombre_producto, descripcion_producto, precio, stock, id_categoria, imagen_producto],
-            (error, result) => {
-                if (error) {
-                console.error("Error al crear producto:", error)
-                return res.status(500).json({
-                    error: "ERROR: No se pudo agregar el producto",
-                })
-                }
-    
-                 // ← ARMAR OBJETO DE RESPUESTA CONSISTENTE
-                const producto = {
+            const producto = {
                 id_producto: result.insertId,
-                nombre_producto,
-                descripcion_producto,
+                nombre_producto: nombre_producto.trim(),
+                descripcion_producto: descripcion_producto.trim(),
                 precio: Number.parseFloat(precio),
-                stock: Number.parseInt(stock),
-                id_categoria: Number.parseInt(id_categoria),
+                stock: Number.parseInt(stock, 10),
+                id_categoria: Number.parseInt(id_categoria, 10),
                 imagen_producto,
                 destacado: false,
                 activo: true,
-                }
-    
-                console.log("Producto creado exitosamente:", producto)
-                res.status(201).json({
-                mensaje: "✅ Producto creado exitosamente",
-                producto: producto,
-                })
-            },
-            )
-        })
-        }
+            };
 
+            console.log("Producto creado exitosamente:", producto);
+            res.status(201).json({
+                mensaje: "✅ Producto creado exitosamente",
+                producto,
+            });
+            }
+        );
+        });
+    };
 
     //// METODO PUT  ////
     const updateProduct = (req, res) => {
-    console.log("=== ACTUALIZAR PRODUCTO ===")
-    const { id } = req.params
-    console.log("ID a actualizar:", id)
-    console.log("Archivo recibido:", req.file)
-    console.log("Datos del formulario:", req.body)
+        console.log("=== ACTUALIZAR PRODUCTO ===");
+        const { id } = req.params;
+        const { nombre_producto, descripcion_producto, precio, stock, id_categoria } = req.body;
 
-    const { nombre_producto, descripcion_producto, precio, stock, id_categoria } = req.body
-
-    // ← VERIFICAR QUE EL PRODUCTO EXISTE ANTES DE ACTUALIZAR
-    const checkSql = "SELECT * FROM productos WHERE id_producto = ?"
-    db.query(checkSql, [id], (checkError, checkResults) => {
+        // Verificar que el producto existe antes de actualizar
+        const checkSql = "SELECT * FROM productos WHERE id_producto = ?";
+        db.query(checkSql, [id], (checkError, checkResults) => {
         if (checkError) {
-        console.error("Error al verificar producto:", checkError)
-        return res.status(500).json({ error: "Error al verificar producto" })
+            console.error("Error al verificar producto:", checkError);
+            return res.status(500).json({ error: "Error al verificar producto" });
         }
 
         if (checkResults.length === 0) {
-        return res.status(404).json({ error: "Producto no encontrado" })
+            return res.status(404).json({ error: "Producto no encontrado" });
         }
 
-        const productoExistente = checkResults[0]
-        const imagen_producto = req.file ? req.file.filename : productoExistente.imagen_producto;
+        const productoExistente = checkResults[0];
+        const nuevoNombre = nombre_producto !== undefined && nombre_producto !== ""
+            ? nombre_producto.trim()
+            : productoExistente.nombre_producto;
 
-        const updateSql =
-        "UPDATE productos SET nombre_producto = ?, descripcion_producto = ?, precio = ?, stock = ?, id_categoria = ?, imagen_producto = ? WHERE id_producto = ?"
+        // Verificar que el nuevo nombre no pertenezca a otro producto distinto
+        const checkDupSql =
+            "SELECT id_producto FROM productos WHERE LOWER(TRIM(nombre_producto)) = LOWER(TRIM(?)) AND id_producto != ?";
 
-        db.query(
-        updateSql,
-        [nombre_producto || productoExistente.nombre_producto,
-            descripcion_producto || productoExistente.descripcion_producto,
-            precio || productoExistente.precio,
-            stock || productoExistente.stock,
-            id_categoria || productoExistente.id_categoria,
-            imagen_producto,
-            id
-        ],
-        (error, result) => {
-            if (error) {
-            console.error("Error al actualizar producto:", error)
-            return res.status(500).json({ error: "ERROR: No se pudo actualizar el producto" })
+        db.query(checkDupSql, [nuevoNombre, id], (dupErr, dupRows) => {
+            if (dupErr) {
+            console.error("Error al verificar duplicados en edición:", dupErr);
+            return res.status(500).json({ error: "Error al verificar duplicados" });
             }
 
-            if (result.affectedRows === 0) {
-            return res.status(404).json({ error: "ERROR: El producto a modificar no existe" })
+            if (dupRows.length > 0) {
+            return res.status(409).json({ error: "Ya existe otro producto con ese nombre." });
             }
 
-            // ← RESPUESTA CONSISTENTE
-            const productoActualizado = {
-                id_producto: Number.parseInt(id),
-                nombre_producto: nombre_producto || productoExistente.nombre_producto,
-                descripcion_producto: descripcion_producto || productoExistente.descripcion_producto,
-                precio: Number.parseFloat(precio || productoExistente.precio),
-                stock: Number.parseInt(stock || productoExistente.stock),
-                id_categoria: Number.parseInt(id_categoria || productoExistente.id_categoria),
+            const imagen_producto = req.file ? obtenerUrlImagen(req.file) : productoExistente.imagen_producto;
+            const nuevaDescripcion = descripcion_producto !== undefined && descripcion_producto !== ""
+            ? descripcion_producto.trim()
+            : productoExistente.descripcion_producto;
+            const nuevoPrecio = precio !== undefined && precio !== "" ? precio : productoExistente.precio;
+            // Permite actualizar stock a 0 sin perder el valor
+            const nuevoStock = stock !== undefined && stock !== "" ? stock : productoExistente.stock;
+            const nuevaCategoria = id_categoria !== undefined && id_categoria !== ""
+            ? id_categoria
+            : productoExistente.id_categoria;
+
+            const updateSql =
+            "UPDATE productos SET nombre_producto = ?, descripcion_producto = ?, precio = ?, stock = ?, id_categoria = ?, imagen_producto = ? WHERE id_producto = ?";
+
+            db.query(
+            updateSql,
+            [nuevoNombre, nuevaDescripcion, nuevoPrecio, nuevoStock, nuevaCategoria, imagen_producto, id],
+            (error, result) => {
+                if (error) {
+                console.error("Error al actualizar producto:", error);
+                return res.status(500).json({ error: "ERROR: No se pudo actualizar el producto" });
+                }
+
+                if (result.affectedRows === 0) {
+                return res.status(404).json({ error: "ERROR: El producto a modificar no existe" });
+                }
+
+                const productoActualizado = {
+                id_producto: Number.parseInt(id, 10),
+                nombre_producto: nuevoNombre,
+                descripcion_producto: nuevaDescripcion,
+                precio: Number.parseFloat(nuevoPrecio),
+                stock: Number.parseInt(nuevoStock, 10),
+                id_categoria: Number.parseInt(nuevaCategoria, 10),
                 imagen_producto,
-            };
+                };
 
-            console.log("Producto actualizado exitosamente:", productoActualizado)
-            res.json({
-            mensaje: "✅ Producto actualizado exitosamente",
-            producto: productoActualizado,
-            })
-        },
-        )
-    })
-    }
+                console.log("Producto actualizado exitosamente:", productoActualizado);
+                res.json({
+                mensaje: "✅ Producto actualizado exitosamente",
+                producto: productoActualizado,
+                });
+            }
+            );
+        });
+        });
+    };
 
     //// METODO DELETE ////
     const destroyProduct = (req, res) => {

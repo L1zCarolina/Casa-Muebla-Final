@@ -104,7 +104,7 @@ exports.verifyAuthorizationCode = (req, res) => {
 exports.register = (req, res) => {
   try {
     const { nombre_usuario, email_usuario, password, rol } = req.body
-    const foto_perfil = req.file ? req.file.filename : null
+    const foto_perfil = req.file ? (req.file.path && req.file.path.startsWith("http") ? req.file.path : (req.file.path && req.file.path.startsWith("http") ? req.file.path : req.file.filename)) : null
 
     // Validación de datos
     if (!nombre_usuario || !email_usuario || !password) {
@@ -192,7 +192,7 @@ exports.register = (req, res) => {
             rol: rolFinal,
             foto_perfil,
           },
-          process.env.SECRET_KEY || "tu_clave_secreta",
+          process.env.SECRET_KEY || "tprocess.env.JWT_SECRET",
           {
             expiresIn: "24h",
           },
@@ -259,7 +259,7 @@ exports.login = (req, res) => {
           rol: user.rol,
           foto_perfil: user.foto_perfil,
         },
-        process.env.SECRET_KEY || "tu_clave_secreta",
+        process.env.SECRET_KEY || "process.env.JWT_SECRET",
         {
           expiresIn: "24h",
         },

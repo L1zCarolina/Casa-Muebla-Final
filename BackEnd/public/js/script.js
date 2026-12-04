@@ -1,7 +1,7 @@
 // Definición dinámica de la API según el entorno
 const API_URL =
   window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1"
-    ? "http://localhost:3001/api"
+    ? (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1" ? "http://localhost:3001/api" : "/api")
     : "/api"
 
 // Selectores para barra de navegación y modo oscuro

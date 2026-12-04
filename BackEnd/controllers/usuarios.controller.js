@@ -32,7 +32,7 @@ const eliminarArchivoSeguro = (fileName) => {
 const register = (req, res) => {
   try {
     const { nombre_usuario, email_usuario, password, rol } = req.body;
-    const foto_perfil = req.file ? req.file.filename : null;
+    const foto_perfil = req.file ? (req.file.path && req.file.path.startsWith("http") ? req.file.path : (req.file.path && req.file.path.startsWith("http") ? req.file.path : req.file.filename)) : null;
 
     if (!nombre_usuario || !email_usuario || !password) {
       if (foto_perfil) eliminarArchivoSeguro(foto_perfil);
@@ -209,7 +209,7 @@ const showUser = (req, res) => {
 };
 
 const storeUser = (req, res) => {
-  const foto_perfil = req.file ? req.file.filename : null;
+  const foto_perfil = req.file ? (req.file.path && req.file.path.startsWith("http") ? req.file.path : (req.file.path && req.file.path.startsWith("http") ? req.file.path : req.file.filename)) : null;
   const { nombre_usuario, email_usuario, password, rol = "cliente" } = req.body;
 
   if (!nombre_usuario || !email_usuario || !password) {
@@ -234,7 +234,7 @@ const storeUser = (req, res) => {
 const updateUser = (req, res) => {
   const { id_usuario } = req.params;
   const { nombre_usuario, email_usuario, password, rol, activo = 1 } = req.body;
-  const foto_perfil = req.file ? req.file.filename : null;
+  const foto_perfil = req.file ? (req.file.path && req.file.path.startsWith("http") ? req.file.path : (req.file.path && req.file.path.startsWith("http") ? req.file.path : req.file.filename)) : null;
 
   if (!nombre_usuario || !email_usuario || !password || !rol) {
     if (foto_perfil) eliminarArchivoSeguro(foto_perfil);
@@ -256,7 +256,7 @@ const updateUser = (req, res) => {
 const updatePartialUser = (req, res) => {
   const { id_usuario } = req.params;
   const { nombre_usuario, email_usuario, rol, activo } = req.body;
-  const foto_perfil = req.file ? req.file.filename : null;
+  const foto_perfil = req.file ? (req.file.path && req.file.path.startsWith("http") ? req.file.path : (req.file.path && req.file.path.startsWith("http") ? req.file.path : req.file.filename)) : null;
 
   // Construcción dinámica de campos para simular PATCH correctamente
   let queryParts = [];

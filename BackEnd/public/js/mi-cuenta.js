@@ -74,12 +74,12 @@ async function verificarCodigoAutorizacion(rol, codigo) {
   try {
     const API_URL =
       window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1"
-        ? "http://localhost:3001/api"
+        ? (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1" ? "http://localhost:3001/api" : "/api")
         : "/api"
 
     // Códigos de autorización predefinidos (en un sistema real, esto estaría en el backend)
     const codigosValidos = {
-      admin: "ADMIN2024",
+      admin: "ADM024",
       empleado: "EMP2024",
     }
 
@@ -169,7 +169,7 @@ document.addEventListener("DOMContentLoaded", () => {
   // URL base de la API
   const API_URL =
     window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1"
-      ? "http://localhost:3001/api"
+      ? (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1" ? "http://localhost:3001/api" : "/api")
       : "/api"
 
   // Verificar si el usuario ya está autenticado

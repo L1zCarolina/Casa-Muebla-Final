@@ -1,6 +1,6 @@
 document.addEventListener("DOMContentLoaded", () => {
   // Obtener referencias a elementos del DOM
-  const API_URL    = "http://localhost:3001/api";   // ajusta puerto si lo necesitas
+  const API_URL    = (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1" ? "http://localhost:3001/api" : "/api");   // ajusta puerto si lo necesitas
   const token      = localStorage.getItem("token");
   const usuario    = JSON.parse(localStorage.getItem("usuario") || "{}");
   const form       = document.getElementById("form-editar-perfil");

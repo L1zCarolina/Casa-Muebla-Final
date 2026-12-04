@@ -8,7 +8,7 @@
 
 document.addEventListener("DOMContentLoaded", () => {
   // ====== VARIABLES GLOBALES ======
-  const API_URL = "http://localhost:3001/api" // URL base de la API
+  const API_URL = (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1" ? "http://localhost:3001/api" : "/api") // URL base de la API
   let vistaActual = localStorage.getItem("vistaProductos") || "cards" // Vista por defecto: cards
   let editandoProducto = false // Flag para modo edición
   let productoEditandoId = null // ID del producto en edición

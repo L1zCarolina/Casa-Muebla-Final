@@ -20,7 +20,7 @@ const storeImages = (req, res) => {
     const { id_producto } = req.body;
     const files = req.files; // multer array
     const sql = "INSERT INTO imagenes_producto (id_producto, url_imagen, es_principal) VALUES ?";
-    const values = files.map((file, idx) => [id_producto, file.filename, idx === 0 ? 1 : 0]);
+    const values = files.map((file, idx) => [id_producto, (file.path && file.path.startsWith("http") ? file.path : file.filename), idx === 0 ? 1 : 0]);
     db.query(sql, [values], (error, result) => {
         if (error) {
             return res.status(500).json({ error: "ERROR: No se pudieron subir las imágenes" });
