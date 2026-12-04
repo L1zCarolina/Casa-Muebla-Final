@@ -319,6 +319,8 @@ document.addEventListener("DOMContentLoaded", () => {
             submitBtn.textContent = originalText;
           }
         }
+      });
+    }
 
   // Manejar envío del formulario de registro
   if (formRegistro) {

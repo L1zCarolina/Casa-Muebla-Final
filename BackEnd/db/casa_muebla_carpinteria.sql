@@ -196,7 +196,7 @@ CREATE TABLE `imagenes_producto` (
   `id_producto` int(11) NOT NULL,
   `url_imagen` varchar(255) NOT NULL,
   `es_principal` tinyint(1) DEFAULT 0,
-  PRIMARY KEY (`id_imagen`,
+  PRIMARY KEY (`id_imagen`),
   KEY `id_producto` (`id_producto`),
 CONSTRAINT imagenes_producto_ibfk_1 FOREIGN KEY (id_producto) REFERENCES productos (id_producto) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
