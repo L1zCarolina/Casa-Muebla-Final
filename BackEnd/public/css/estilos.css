@@ -1314,13 +1314,14 @@ body.dark .filtros-catalogo select {
 /* Banner de la página Nosotros */
 .banner-nosotros {
   position: relative;
-  height: 400px;
-  background-image: url('/FrontEnd/images/trabajos/banner1.jpg');
+  height: 260px;
+  background-image: url('../images/trabajos/banner1.jpg');
   background-size: cover;
   background-position: center;
   display: flex;
   align-items: center;
   justify-content: center;
+  color: #ffffff; 
   margin-top: 70px; /* Para compensar la altura del header fijo */
 }
 
@@ -1652,12 +1653,13 @@ body.dark .filtros-catalogo select {
 .banner-servicios {
   position: relative;
   height: 400px;
-  background-image: url('/FrontEnd/images/trabajos/banner2.jpg');
+  background-image: url('../images/trabajos/banner2.jpg');
   background-size: cover;
   background-position: center;
   display: flex;
   align-items: center;
   justify-content: center;
+  color: #ffffff;
   margin-top: 70px; /* Para compensar la altura del header fijo */
 }
 
@@ -1771,13 +1773,14 @@ body.dark .filtros-catalogo select {
 /* Banner de la página Contacto */
 .banner-contacto {
   position: relative;
-  height: 400px;
-  background-image: url('/FrontEnd/images/trabajos/banner4.jpg');
+  height: 260px;
+  background-image: url('../images/trabajos/banner4.jpg');
   background-size: cover;
   background-position: center;
   display: flex;
   align-items: center;
   justify-content: center;
+  color: #ffffff;
   margin-top: 70px; /* Para compensar la altura del header fijo */
 }
 
@@ -1947,13 +1950,12 @@ body.dark .filtros-catalogo select {
 /* Banner de la página Mi Cuenta */
 .banner-cuenta {
     position: relative;
-    height: 400px;
-    background-image: url('/FrontEnd/images/trabajos/banner3.jpg');
-    background-size: cover;
-    background-position: center;
+    height: 260px;
+    background: linear-gradient(rgba(30, 20, 15, 0.65), rgba(30, 20, 15, 0.65)), url('../images/trabajos/banner3.jpg') center/cover no-repeat;
     display: flex;
     align-items: center;
     justify-content: center;
+    color: #ffffff;
     margin-top: 70px; /* Para compensar la altura del header fijo */
 }
 
