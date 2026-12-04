@@ -80,7 +80,7 @@ const register = (req, res) => {
 
         const token = jwt.sign(
           { id_usuario: result.insertId, nombre_usuario, email_usuario, rol: rolFinal, foto_perfil },
-          process.env.SECRET_KEY || "tu_clave_secreta",
+          process.env.SECRET_KEY || process.env.JWT_SECRET || process.env.SECRET_KEY || "tu_clave_secreta",    
           { expiresIn: "24h" }
         );
 
@@ -119,7 +119,7 @@ const login = (req, res) => {
 
       const token = jwt.sign(
         { id_usuario: user.id_usuario, nombre_usuario: user.nombre_usuario, email_usuario: user.email_usuario, rol: user.rol, foto_perfil: user.foto_perfil },
-        process.env.SECRET_KEY || "tu_clave_secreta",
+        process.env.SECRET_KEY || process.env.JWT_SECRET || process.env.SECRET_KEY || "tu_clave_secreta",
         { expiresIn: "24h" }
       );
 

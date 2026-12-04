@@ -541,10 +541,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
           imagenActualContainer.style.display = "block"
           imagenActualPreview.innerHTML = `
-            <img src="h${getImgUrl(producto.imagen_producto)}" 
-                 alt="Imagen actual" 
-                 style="max-width: 150px; border-radius: 5px; cursor: pointer; border: 2px solid #ddd;"
-                 onclick="mostrarImagenGrande${getImgUrl(producto.imagen_producto)}')">
+            <img src="${getImgUrl(producto.imagen_producto)}" 
+                alt="Imagen actual" 
+                style="max-width: 150px; border-radius: 5px; cursor: pointer; border: 2px solid #ddd;"
+                onclick="mostrarImagenGrande${getImgUrl(producto.imagen_producto)}')">
             <p style="font-size: 12px; color: #666; margin-top: 5px;">
               Deja el campo de imagen vacío para mantener la imagen actual
             </p>

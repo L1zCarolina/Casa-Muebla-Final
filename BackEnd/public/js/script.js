@@ -179,5 +179,29 @@ function checkVisibility() {
   })
 }
 
+// Botón flotante global de WhatsApp en todas las páginas públicas
+document.addEventListener("DOMContentLoaded", () => {
+  const esPanelInterno =
+    window.location.pathname.includes("admin-panel") ||
+    window.location.pathname.includes("empleado-panel");
+
+  if (!esPanelInterno && !document.querySelector(".whatsapp-float")) {
+    const numeroWhatsApp = "5491112345678"; // Reemplazá por el número real de la carpintería
+    const mensaje = encodeURIComponent("Hola Casa Muebla Carpintería, quisiera hacer una consulta.");
+    const btnWsp = document.createElement("a");
+    btnWsp.href = `https://wa.me{numeroWhatsApp}?text=${mensaje}`;
+    btnWsp.target = "_blank";
+    btnWsp.rel = "noopener noreferrer";
+    btnWsp.className = "whatsapp-float";
+    btnWsp.title = "Contactar por WhatsApp";
+    btnWsp.innerHTML = '<i class="fab fa-whatsapp"></i>';
+    btnWsp.style.cssText =
+      "position:fixed;bottom:22px;right:22px;width:56px;height:56px;background:#25d366;color:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:30px;box-shadow:0 4px 12px rgba(0,0,0,0.25);z-index:9999;text-decoration:none;transition:transform 0.2s;";
+    btnWsp.onmouseenter = () => (btnWsp.style.transform = "scale(1.1)");
+    btnWsp.onmouseleave = () => (btnWsp.style.transform = "scale(1)");
+    document.body.appendChild(btnWsp);
+  }
+});
+
 window.addEventListener("scroll", checkVisibility)
 window.addEventListener("load", checkVisibility)

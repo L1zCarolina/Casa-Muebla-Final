@@ -192,7 +192,7 @@ exports.register = (req, res) => {
             rol: rolFinal,
             foto_perfil,
           },
-          process.env.SECRET_KEY || "tprocess.env.JWT_SECRET",
+          process.env.SECRET_KEY || process.env.JWT_SECRET || process.env.SECRET_KEY || "tu_clave_secreta",
           {
             expiresIn: "24h",
           },
@@ -259,7 +259,7 @@ exports.login = (req, res) => {
           rol: user.rol,
           foto_perfil: user.foto_perfil,
         },
-        process.env.SECRET_KEY || "process.env.JWT_SECRET",
+        process.env.SECRET_KEY || process.env.JWT_SECRET || process.env.SECRET_KEY || "tu_clave_secreta",
         {
           expiresIn: "24h",
         },

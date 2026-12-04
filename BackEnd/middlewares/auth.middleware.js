@@ -9,7 +9,7 @@ module.exports = (req, res, next) => {
       return res.status(401).json({ auth: false, message: "Acceso denegado. Token no provisto." });
     }
 
-    jwt.verify(token, process.env.SECRET_KEY || "tu_clave_secreta", (err, decoded) => {
+    jwt.verify(token, process.env.SECRET_KEY || process.env.JWT_SECRET || process.env.SECRET_KEY || "tu_clave_secreta", (err, decoded) => {
       if (err) {
         return res.status(403).json({ auth: false, message: "Token inválido o vencido." });
       }

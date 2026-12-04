@@ -35,7 +35,7 @@ document.addEventListener("DOMContentLoaded", () => {
       form.email_usuario.value  = u.email_usuario;
 
       if (u.foto_perfil) {
-        avatarImg.src = `${API_URL.replace("/api","")}/uploads/${u.foto_perfil}`;
+        avatarImg.src = u.foto_perfil.startsWith("http") ? u.foto_perfil : `${API_URL.replace("/api", "")}/uploads/${u.foto_perfil}`;
       }
 
       // Si es cliente, carga sus datos específicos

@@ -83,7 +83,7 @@ document.addEventListener("DOMContentLoaded", () => {
     // Cargar foto de perfil
     if (fotoPerfil) {
       if (usuario.foto_perfil) {
-        fotoPerfil.src = `/uploads/${usuario.foto_perfil}`
+        fotoPerfil.src = usuario.foto_perfil.startsWith("http") ? usuario.foto_perfil : `/uploads/${usuario.foto_perfil}`;
         fotoPerfil.onerror = function () {
           this.src = "/placeholder.svg?height=150&width=150"
         }
@@ -702,7 +702,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
               // Actualizar foto en la página
               if (fotoPerfil && data.foto_perfil) {
-                fotoPerfil.src = `/uploads/${data.foto_perfil}`
+                fotoPerfil.src = data.foto_perfil.startsWith("http") ? data.foto_perfil : `/uploads/${data.foto_perfil}`;
               }
             })
             .catch((error) => {

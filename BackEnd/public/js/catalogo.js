@@ -244,7 +244,10 @@ document.addEventListener("DOMContentLoaded", () => {
     card.className = "producto-card";
 
     const tieneImagen = producto.imagen_producto && producto.imagen_producto.trim() !== "";
-    const imagenSrc = tieneImagen ? `${API_URL}/uploads/${producto.imagen_producto}` : "./images/logo sin fondo.png";
+    const imagenSrc = tieneImagen
+      ? (producto.imagen_producto.startsWith("http") ? producto.imagen_producto : `/uploads/${producto.imagen_producto}`)
+      : "./images/logo sin fondo.png";
+
 
     // Muestra la insignia SOLO si hay madera registrada para el producto
     const badgeMaderaHTML = (producto.madera && producto.madera.trim() !== "") 
@@ -290,7 +293,10 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!modal) return;
 
     const tieneImagen = producto.imagen_producto && producto.imagen_producto.trim() !== "";
-    const imagenSrc = tieneImagen ? `${API_URL}/uploads/${producto.imagen_producto}` : "./images/logo sin fondo.png";
+    const imagenSrc = tieneImagen
+      ? (producto.imagen_producto.startsWith("http") ? producto.imagen_producto : `/uploads/${producto.imagen_producto}`)
+      : "./images/logo sin fondo.png";
+
 
     modalImg.src = imagenSrc;
     modalImg.onerror = function() {

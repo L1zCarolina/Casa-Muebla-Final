@@ -21,10 +21,10 @@ const AdminTemplates = {
     <div class="producto-imagen">
       ${
         producto.imagen_producto
-          ? `<img src="Reemplazar por: ${getImgUrl(producto.imagen_producto)}" 
-              alt="${producto.nombre_producto}" 
-              onclick="mostrarImagenGrande('Reemplazar por: ${getImgUrl(producto.imagen_producto)}')"
-              style="cursor: pointer;">`
+          ? `<img src="${getImgUrl(producto.imagen_producto)}" 
+          alt="${producto.nombre_producto}" 
+          onclick="mostrarImagenGrande('${getImgUrl(producto.imagen_producto)}')"
+          style="cursor: pointer;">`
           : `<div class="sin-imagen">
               <i class="fas fa-image"></i>
               <span>Sin imagen</span>
@@ -69,10 +69,10 @@ const AdminTemplates = {
     <td style="text-align: center;">
       ${
         producto.imagen_producto
-          ? `<img src="Reemplazar por: ${getImgUrl(producto.imagen_producto)}" 
-              alt="Imagen" 
-              style="width: 50px; height: 50px; object-fit: cover; border-radius: 5px; cursor: pointer;"
-              onclick="mostrarImagenGrande('Reemplazar por: ${getImgUrl(producto.imagen_producto)}')">`
+          ? `<img src="${getImgUrl(producto.imagen_producto)}" 
+          alt="${producto.nombre_producto}" 
+          onclick="mostrarImagenGrande('${getImgUrl(producto.imagen_producto)}')"
+          style="cursor: pointer;">`
           : '<span style="color: #999; font-size: 12px;">Sin imagen</span>'
       }
     </td>
@@ -104,10 +104,10 @@ const AdminTemplates = {
   `,
 
   imagenActual: (imagen) => `
-    <img src="Reemplazar por: ${getImgUrl(imagen)}" 
-        alt="Imagen actual" 
-        style="max-width: 150px; border-radius: 5px; cursor: pointer; border: 2px solid #ddd;"
-        onclick="mostrarImagenGrande('Reemplazar por: ${getImgUrl(imagen)}')">
+      <img src="${getImgUrl(producto.imagen_producto)}" 
+      alt="${producto.nombre_producto}" 
+      onclick="mostrarImagenGrande('${getImgUrl(producto.imagen_producto)}')"
+      style="cursor: pointer;">
     <p style="font-size: 12px; color: #666; margin-top: 5px;">
       Deja el campo de imagen vacío para mantener la imagen actual
     </p>
@@ -162,10 +162,10 @@ const AdminTemplates = {
       <td style="text-align: center;">
         ${
           usuario.foto_perfil
-            ? `<img src="Reemplazar por: ${getImgUrl(usuario.foto_perfil)}" 
-                alt="Foto" 
-                style="width: 40px; height: 40px; object-fit: cover; border-radius: 50%; cursor: pointer;"
-                onclick="mostrarImagenGrande('Reemplazar por: ${getImgUrl(usuario.foto_perfil)}')">`
+            ? `<img src="${getImgUrl(usuario.foto_perfil)}" 
+                  alt="Foto" 
+                  style="width: 40px; height: 40px; object-fit: cover; border-radius: 50%; cursor: pointer;"
+                  onclick="mostrarImagenGrande('${getImgUrl(usuario.foto_perfil)}')">`
             : '<i class="fas fa-user-circle" style="font-size: 40px; color: #ddd;"></i>'
         }
       </td>

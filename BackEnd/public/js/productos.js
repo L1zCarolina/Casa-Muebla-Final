@@ -192,7 +192,10 @@ document.addEventListener("DOMContentLoaded", () => {
     // Generar filas de la tabla
     productos.forEach((producto) => {
       // Si tiene una imagen asignada en el backend se usa, si no, una por defecto
-      const imgUrl = producto.imagen_producto ? `/uploads/${producto.imagen_producto}` : '../img/no-image.png'
+      const imgUrl = producto.imagen_producto
+      ? (producto.imagen_producto.startsWith("http") ? producto.imagen_producto : `/uploads/${producto.imagen_producto}`)
+      : "./images/logo sin fondo.png";
+
       const estadoClass = producto.activo ? "activo" : "inactivo"
 
       html += `
@@ -239,7 +242,7 @@ document.addEventListener("DOMContentLoaded", () => {
   // Configurar formulario de productos
   const formProducto = document.getElementById("form-producto")
   if (formProducto) {
-    formProducto.addEventListener("submit", agregarProducto)
+    formProducto.onsubmit = agregarProducto; 
     console.log("✅ Formulario de productos configurado")
   }
 
