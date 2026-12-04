@@ -79,7 +79,7 @@ async function verificarCodigoAutorizacion(rol, codigo) {
 
     // Códigos de autorización predefinidos (en un sistema real, esto estaría en el backend)
     const codigosValidos = {
-      admin: "ADM024",
+      admin: "ADM2024",
       empleado: "EMP2024",
     }
 
@@ -268,13 +268,14 @@ document.addEventListener("DOMContentLoaded", () => {
 
       if (!isValid) return
 
-      try {
         // Mostrar indicador de carga
-        const submitBtn = formLogin.querySelector('button[type="submit"]')
-        const originalText = submitBtn.textContent
-
-        submitBtn.disabled = true
-        submitBtn.textContent = "Iniciando sesión..."
+        const submitBtn = formLogin.querySelector('button[type="submit"]');
+        const originalText = submitBtn ? submitBtn.textContent : "Iniciar Sesión";
+      try {
+        if (submitBtn) {
+          submitBtn.disabled = true;
+          submitBtn.textContent = "Iniciando sesión...";
+        }
 
         // Enviar solicitud al servidor
         const response = await fetch(`${API_URL}/auth/login`, {
@@ -286,42 +287,38 @@ document.addEventListener("DOMContentLoaded", () => {
             email_usuario: email,
             password: password,
           }),
-        })
+        });
 
-        const data = await response.json()
+        const data = await response.json();
 
-        if (!response.ok) {
-          throw new Error(data.message || "Error al iniciar sesión")
-        }
+          if (!response.ok) {
+            throw new Error(data.error || data.message || "Credenciales inválidas");
+          }
 
-        console.log("Respuesta del servidor:", data)
+          console.log("Respuesta del servidor:", data);
 
-        // Guardar datos si se marcó "recordar"
-        if (recordar) {
-          guardarDatosInicioSesion(email, password, true)
-        } else {
-          guardarDatosInicioSesion("", "", false)
-        }
+          if (recordar) {
+            guardarDatosInicioSesion(email, password, true);
+          } else {
+            guardarDatosInicioSesion("", "", false);
+          }
+
 
         // Guardar token y datos del usuario
-        localStorage.setItem("token", data.token)
-        localStorage.setItem("usuario", JSON.stringify(data.usuario))
+        localStorage.setItem("token", data.token);
+        localStorage.setItem("usuario", JSON.stringify(data.usuario));
 
         // Redirigir según el rol
-        redirectBasedOnRole(data.usuario.rol)
-      } catch (error) {
-        console.error("Error de inicio de sesión:", error)
-        mostrarMensaje(formLogin, error.message || "Error al iniciar sesión. Verifica tus credenciales.", "error")
-      } finally {
-        // Restaurar botón
-        if (formLogin.querySelector('button[type="submit"]')) {
-          const submitBtn = formLogin.querySelector('button[type="submit"]')
-          submitBtn.disabled = false
-          submitBtn.textContent = originalText || "Iniciar Sesión"
+        redirectBasedOnRole(data.usuario.rol);
+        } catch (error) {
+          console.error("Error de inicio de sesión:", error);
+          mostrarMensaje(formLogin, error.message || "Error al iniciar sesión. Verifica tus credenciales.", "error");
+        } finally {
+          if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.textContent = originalText;
+          }
         }
-      }
-    })
-  }
 
   // Manejar envío del formulario de registro
   if (formRegistro) {
@@ -477,7 +474,7 @@ document.addEventListener("DOMContentLoaded", () => {
         const usuarioData = await usuarioResponse.json()
 
         if (!usuarioResponse.ok) {
-          throw new Error(usuarioData.message || "Error al registrar usuario")
+          throw new Error(usuarioData.error || usuarioData.message || "Error al registrar usuario");
         }
 
         console.log("Usuario registrado:", usuarioData)
