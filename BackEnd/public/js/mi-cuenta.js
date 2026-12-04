@@ -40,14 +40,18 @@ function isTokenExpired(token) {
 // Función para mostrar mensajes de error o éxito
 function mostrarMensaje(elemento, mensaje, tipo) {
   // Eliminar mensajes previos
-  const mensajesAnteriores = elemento.querySelectorAll(".error-message, .success-message")
-  mensajesAnteriores.forEach((msg) => msg.remove())
+  const mensajesAnteriores = elemento.querySelectorAll(".error-message, .success-message");
+  mensajesAnteriores.forEach((msg) => msg.remove());
 
   // Crear y agregar el nuevo mensaje
-  const mensajeElement = document.createElement("span")
-  mensajeElement.className = tipo === "error" ? "error-message" : "success-message"
-  mensajeElement.textContent = mensaje
-  elemento.appendChild(mensajeElement)
+  const mensajeElement = document.createElement("div");
+  mensajeElement.className = tipo === "error" ? "error-message" : "success-message";
+  mensajeElement.textContent = mensaje;
+  mensajeElement.style.cssText =
+    tipo === "error"
+      ? "display:block;margin-top:8px;padding:10px 14px;background:#fee2e2;color:#b91c1c;border:1px solid #f87171;border-radius:6px;font-size:14px;font-weight:500;"
+      : "display:block;margin-top:8px;padding:10px 14px;background:#dcfce7;color:#15803d;border:1px solid #4ade80;border-radius:6px;font-size:14px;font-weight:500;";
+  elemento.appendChild(mensajeElement);
 }
 
 // Modificar la función redirectBasedOnRole para incluir el panel de empleados

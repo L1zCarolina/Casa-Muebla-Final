@@ -1315,7 +1315,7 @@ body.dark .filtros-catalogo select {
 .banner-nosotros {
   position: relative;
   height: 400px;
-  background-image: url('/FrontEnd/images/nosotros/banner.jpg');
+  background-image: url('/FrontEnd/images/trabajos/banner1.jpg');
   background-size: cover;
   background-position: center;
   display: flex;
@@ -1652,7 +1652,7 @@ body.dark .filtros-catalogo select {
 .banner-servicios {
   position: relative;
   height: 400px;
-  background-image: url('/FrontEnd/images/servicios/banner-servicios.jpg');
+  background-image: url('/FrontEnd/images/trabajos/banner2.jpg');
   background-size: cover;
   background-position: center;
   display: flex;
@@ -1772,7 +1772,7 @@ body.dark .filtros-catalogo select {
 .banner-contacto {
   position: relative;
   height: 400px;
-  background-image: url('/FrontEnd/images/contacto/banner-contacto.jpg');
+  background-image: url('/FrontEnd/images/trabajos/banner4.jpg');
   background-size: cover;
   background-position: center;
   display: flex;
@@ -1948,7 +1948,7 @@ body.dark .filtros-catalogo select {
 .banner-cuenta {
     position: relative;
     height: 400px;
-    background-image: url('/FrontEnd/images/cuenta/banner-cuenta.jpg');
+    background-image: url('/FrontEnd/images/trabajos/banner3.jpg');
     background-size: cover;
     background-position: center;
     display: flex;

@@ -1,4 +1,4 @@
-const { pool } = require('../db/db');
+const pool = require('../db/db');
 
 // Obtener todas las tareas
 const getAllTareas = (req, res, next) => {
