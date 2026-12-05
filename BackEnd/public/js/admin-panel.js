@@ -812,343 +812,388 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // ========== CARGAR OTROS DATOS ==========
 
-    // ========== GESTIÓN DE USUARIOS ==========
-    function cargarUsuarios() {
-      fetch(`${API_URL}/usuarios`, { headers: getAuthHeader() })
-        .then((r) => {
-          if (!r.ok) throw new Error("Error al cargar usuarios")
-          return r.json()
-        })
-        .then((data) => {
-          const usuarios = Array.isArray(data) ? data : data.usuarios || []
-          const contador = document.querySelector(".dashboard-card:nth-child(1) .count")
-          if (contador) contador.textContent = usuarios.length
-  
-          const tbody = document.querySelector("#lista-usuarios tbody")
-          if (!tbody) return
-          tbody.innerHTML = ""
-  
-          if (usuarios.length === 0) {
-            tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;">No hay usuarios registrados</td></tr>'
-            return
-          }
-  
+      // ========== GESTIÓN DE USUARIOS ==========
+  let usuariosCache = []
+
+  function cargarUsuarios() {
+    fetch(API_URL + "/usuarios", { headers: getAuthHeader() })
+      .then((r) => {
+        if (!r.ok) throw new Error("Error al cargar usuarios")
+        return r.json()
+      })
+      .then((data) => {
+        const usuarios = Array.isArray(data) ? data : data.usuarios || []
+        usuariosCache = usuarios
+
+        const contador = document.querySelector(".dashboard-card:nth-child(1) .count")
+        if (contador) contador.textContent = usuarios.length
+
+        // Llenar selector de clientes en el formulario de Pedidos
+        const selectCliente = document.getElementById("id_cliente")
+        if (selectCliente) {
+          selectCliente.innerHTML = '<option value="">Seleccionar cliente...</option>'
           usuarios.forEach((u) => {
-            const id = u.id_usuario || u.id
-            const nombre = u.nombre_usuario || u.nombre || "Sin nombre"
-            const email = u.email || u.correo || ""
-            const rol = u.rol || "cliente"
-  
-            const tr = document.createElement("tr")
-            tr.innerHTML = `
-              <td>${id}</td>
-              <td>${nombre}</td>
-              <td>${email}</td>
-              <td style="text-transform: capitalize;">${rol}</td>
-              <td>
-                <button class="btn-icon btn-eliminar" onclick="eliminarUsuario(${id})" title="Eliminar">
-                  <i class="fas fa-trash"></i>
-                </button>
-              </td>
-            `
-            tbody.appendChild(tr)
+            const opt = document.createElement("option")
+            opt.value = u.id_usuario
+            opt.textContent = u.nombre_usuario + " (" + u.email_usuario + " - " + u.rol + ")"
+            selectCliente.appendChild(opt)
           })
-        })
-        .catch((error) => {
-          console.error("Error cargando usuarios:", error)
-        })
-    }
-  
-    function guardarUsuario(e) {
-      e.preventDefault()
-      const form = e.target
-      const btnSubmit = form.querySelector('button[type="submit"]')
-      const textoOriginal = btnSubmit.innerHTML
-      btnSubmit.disabled = true
-      btnSubmit.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Guardando...'
-  
-      const rol = document.getElementById("rol_usuario").value
-      const usuarioData = {
-        nombre_usuario: document.getElementById("nombre_usuario").value.trim(),
-        email: document.getElementById("email_usuario").value.trim(),
-        password: document.getElementById("password_usuario").value,
-        rol: rol,
-        codigo_rol: rol === "admin" ? "ADM2024" : "EMP2024",
-      }
-  
-      fetch(`${API_URL}/usuarios`, {
-        method: "POST",
-        headers: getAuthHeader(),
-        body: JSON.stringify(usuarioData),
-      })
-        .then(async (res) => {
-          const data = await res.json().catch(() => ({}))
-          if (!res.ok) throw new Error(data.error || data.mensaje || "Error al registrar usuario")
-          return data
-        })
-        .then(() => {
-          alert("✅ Usuario registrado exitosamente")
-          form.reset()
-          cargarUsuarios()
-        })
-        .catch((error) => {
-          console.error("Error:", error)
-          alert(`❌ ${error.message}`)
-        })
-        .finally(() => {
-          btnSubmit.disabled = false
-          btnSubmit.innerHTML = textoOriginal
-        })
-    }
-  
-    window.eliminarUsuario = (id) => {
-      if (!confirm("¿Estás seguro de eliminar este usuario?")) return
-      fetch(`${API_URL}/usuarios/${id}`, {
-        method: "DELETE",
-        headers: getAuthHeader(),
-      })
-        .then((res) => {
-          if (!res.ok) throw new Error("Error al eliminar usuario")
-          alert("✅ Usuario eliminado")
-          cargarUsuarios()
-        })
-        .catch((error) => alert(`❌ ${error.message}`))
-    }
-  
-    // ========== GESTIÓN DE PEDIDOS ==========
-    function cargarPedidos() {
-      fetch(`${API_URL}/pedidos`, { headers: getAuthHeader() })
-        .then((r) => {
-          if (!r.ok) throw new Error("Error al cargar pedidos")
-          return r.json()
-        })
-        .then((data) => {
-          const pedidos = Array.isArray(data) ? data : data.pedidos || []
-          const contador = document.querySelector(".dashboard-card:nth-child(3) .count")
-          if (contador) contador.textContent = pedidos.length
-  
-          const tbody = document.querySelector("#lista-pedidos tbody")
-          if (!tbody) return
-          tbody.innerHTML = ""
-  
-          if (pedidos.length === 0) {
-            tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;">No hay pedidos registrados</td></tr>'
-            return
-          }
-  
-          pedidos.forEach((p) => {
-            const id = p.id_pedido || p.id
-            const cliente = p.nombre_cliente || p.cliente || `Cliente #${p.id_usuario || "-"}`
-            const fechaRaw = p.fecha_pedido || p.fecha
-            const fecha = fechaRaw ? new Date(fechaRaw).toLocaleDateString("es-AR") : "-"
-            const estado = p.estado_pedido || p.estado || "pendiente"
-            const total = p.total != null ? `$${Number.parseFloat(p.total).toFixed(2)}` : "-"
-  
-            const tr = document.createElement("tr")
-            tr.innerHTML = `
-              <td>#${id}</td>
-              <td>${cliente}</td>
-              <td>${fecha}</td>
-              <td>
-                <select onchange="cambiarEstadoPedido(${id}, this.value)" style="padding:4px; border-radius:4px;">
-                  <option value="pendiente" ${estado === "pendiente" ? "selected" : ""}>Pendiente</option>
-                  <option value="en_proceso" ${estado === "en_proceso" ? "selected" : ""}>En Proceso</option>
-                  <option value="completado" ${estado === "completado" ? "selected" : ""}>Completado</option>
-                  <option value="cancelado" ${estado === "cancelado" ? "selected" : ""}>Cancelado</option>
-                </select>
-              </td>
-              <td>${total}</td>
-              <td>
-                <button class="btn-icon btn-eliminar" onclick="eliminarPedido(${id})" title="Eliminar">
-                  <i class="fas fa-trash"></i>
-                </button>
-              </td>
-            `
-            tbody.appendChild(tr)
-          })
-        })
-        .catch((error) => {
-          console.error("Error cargando pedidos:", error)
-        })
-    }
-  
-    function guardarPedido(e) {
-      e.preventDefault()
-      const form = e.target
-      const btnSubmit = form.querySelector('button[type="submit"]')
-      const textoOriginal = btnSubmit.innerHTML
-      btnSubmit.disabled = true
-      btnSubmit.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Guardando...'
-  
-      const pedidoData = {
-        nombre_cliente: document.getElementById("nombre_cliente").value.trim(),
-        fecha_pedido: document.getElementById("fecha_pedido").value,
-        estado_pedido: document.getElementById("estado_pedido").value,
-      }
-  
-      fetch(`${API_URL}/pedidos`, {
-        method: "POST",
-        headers: getAuthHeader(),
-        body: JSON.stringify(pedidoData),
-      })
-        .then(async (res) => {
-          const data = await res.json().catch(() => ({}))
-          if (!res.ok) throw new Error(data.error || data.mensaje || "Error al crear pedido")
-          return data
-        })
-        .then(() => {
-          alert("✅ Pedido creado exitosamente")
-          form.reset()
-          cargarPedidos()
-        })
-        .catch((error) => {
-          console.error("Error:", error)
-          alert(`❌ ${error.message}`)
-        })
-        .finally(() => {
-          btnSubmit.disabled = false
-          btnSubmit.innerHTML = textoOriginal
-        })
-    }
-  
-    window.cambiarEstadoPedido = (id, nuevoEstado) => {
-      fetch(`${API_URL}/pedidos/${id}`, {
-        method: "PUT",
-        headers: getAuthHeader(),
-        body: JSON.stringify({ estado_pedido: nuevoEstado }),
-      })
-        .then((res) => {
-          if (!res.ok) throw new Error("Error al actualizar estado")
-          alert(`✅ Pedido #${id} actualizado`)
-        })
-        .catch((error) => {
-          alert(`❌ ${error.message}`)
-          cargarPedidos()
-        })
-    }
-  
-    window.eliminarPedido = (id) => {
-      if (!confirm("¿Estás seguro de eliminar este pedido?")) return
-      fetch(`${API_URL}/pedidos/${id}`, {
-        method: "DELETE",
-        headers: getAuthHeader(),
-      })
-        .then((res) => {
-          if (!res.ok) throw new Error("Error al eliminar pedido")
-          alert("✅ Pedido eliminado")
-          cargarPedidos()
-        })
-        .catch((error) => alert(`❌ ${error.message}`))
-    }
-  
-    // ========== GESTIÓN DE PROVEEDORES ==========
-    function cargarProveedores() {
-      fetch(`${API_URL}/proveedores`, { headers: getAuthHeader() })
-        .then((r) => {
-          if (!r.ok) throw new Error("Error al cargar proveedores")
-          return r.json()
-        })
-        .then((data) => {
-          const proveedores = Array.isArray(data) ? data : data.proveedores || []
-          const contador = document.querySelector(".dashboard-card:nth-child(4) .count")
-          if (contador) contador.textContent = proveedores.length
-  
-          const tbody = document.querySelector("#lista-proveedores tbody")
-          if (!tbody) return
-          tbody.innerHTML = ""
-  
-          if (proveedores.length === 0) {
-            tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;">No hay proveedores registrados</td></tr>'
-            return
-          }
-  
-          proveedores.forEach((prov) => {
-            const id = prov.id_proveedor || prov.id
-            const nombre = prov.nombre_proveedor || prov.nombre || ""
-            const email = prov.email_proveedor || prov.email || ""
-            const telefono = prov.telefono_proveedor || prov.telefono || ""
-            const tipo = prov.tipo_material || prov.categoria || "-"
-  
-            const tr = document.createElement("tr")
-            tr.innerHTML = `
-              <td>${id}</td>
-              <td>${nombre}</td>
-              <td>${email}</td>
-              <td>${telefono}</td>
-              <td style="text-transform: capitalize;">${tipo}</td>
-              <td>
-                <button class="btn-icon btn-eliminar" onclick="eliminarProveedor(${id})" title="Eliminar">
-                  <i class="fas fa-trash"></i>
-                </button>
-              </td>
-            `
-            tbody.appendChild(tr)
-          })
-        })
-        .catch((error) => {
-          console.error("Error cargando proveedores:", error)
-        })
-    }
-  
-    function guardarProveedor(e) {
-      e.preventDefault()
-      const form = e.target
-  
-      function guardarProveedor(e) {
-        e.preventDefault()
-        const form = e.target
-        const btnSubmit = form.querySelector('button[type="submit"]')
-        const textoOriginal = btnSubmit.innerHTML
-        btnSubmit.disabled = true
-        btnSubmit.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Guardando...'
-    
-        const proveedorData = {
-          nombre_proveedor: document.getElementById("nombre_proveedor").value.trim(),
-          email_proveedor: document.getElementById("email_proveedor").value.trim(),
-          telefono_proveedor: document.getElementById("telefono_proveedor").value.trim(),
-          direccion_proveedor: document.getElementById("direccion_proveedor").value.trim(),
-          tipo_material: document.getElementById("tipo_material").value,
         }
-    
-        fetch(API_URL + "/proveedores", {
-          method: "POST",
-          headers: getAuthHeader(),
-          body: JSON.stringify(proveedorData),
+
+        // Actualizar actividad reciente en Dashboard
+        actualizarDashboardResumen()
+
+        const tbody = document.querySelector("#lista-usuarios tbody")
+        if (!tbody) return
+        tbody.innerHTML = ""
+
+        if (usuarios.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;">No hay usuarios registrados</td></tr>'
+          return
+        }
+
+        usuarios.forEach((u) => {
+          const tr = document.createElement("tr")
+          tr.innerHTML =
+            "<td>" + u.id_usuario + "</td>" +
+            "<td>" + u.nombre_usuario + "</td>" +
+            "<td>" + u.email_usuario + "</td>" +
+            '<td style="text-transform: capitalize; font-weight: 600;">' + u.rol + "</td>" +
+            '<td><button class="btn-icon btn-eliminar" onclick="eliminarUsuario(' + u.id_usuario + ')" title="Eliminar"><i class="fas fa-trash"></i></button></td>'
+          tbody.appendChild(tr)
         })
-          .then(async (res) => {
-            const data = await res.json().catch(() => ({}))
-            if (!res.ok) throw new Error(data.error || data.mensaje || "Error al guardar proveedor")
-            return data
-          })
-          .then(() => {
-            alert("✅ Proveedor agregado exitosamente")
-            form.reset()
-            cargarProveedores()
-          })
-          .catch((error) => {
-            console.error("Error:", error)
-            alert("❌ " + error.message)
-          })
-          .finally(() => {
-            btnSubmit.disabled = false
-            btnSubmit.innerHTML = textoOriginal
-          })
-      }
-    
-      window.eliminarProveedor = (id) => {
-        if (!confirm("¿Estás seguro de eliminar este proveedor?")) return
-        fetch(API_URL + "/proveedores/" + id, {
-          method: "DELETE",
-          headers: getAuthHeader(),
+      })
+      .catch((error) => {
+        console.error("Error cargando usuarios:", error)
+      })
+  }
+
+  function guardarUsuario(e) {
+    e.preventDefault()
+    const form = e.target
+    const btnSubmit = form.querySelector('button[type="submit"]')
+    const textoOriginal = btnSubmit.innerHTML
+    btnSubmit.disabled = true
+    btnSubmit.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Guardando...'
+
+    const usuarioData = {
+      nombre_usuario: document.getElementById("nombre_usuario").value.trim(),
+      email_usuario: document.getElementById("email_usuario").value.trim(),
+      password: document.getElementById("password_usuario").value,
+      rol: document.getElementById("rol_usuario").value,
+    }
+
+    fetch(API_URL + "/usuarios", {
+      method: "POST",
+      headers: getAuthHeader(),
+      body: JSON.stringify(usuarioData),
+    })
+      .then(async (res) => {
+        const data = await res.json().catch(() => ({}))
+        if (!res.ok) throw new Error(data.error || data.message || "Error al registrar usuario")
+        return data
+      })
+      .then(() => {
+        alert("✅ Usuario registrado exitosamente")
+        form.reset()
+        cargarUsuarios()
+      })
+      .catch((error) => {
+        console.error("Error:", error)
+        alert("❌ " + error.message)
+      })
+      .finally(() => {
+        btnSubmit.disabled = false
+        btnSubmit.innerHTML = textoOriginal
+      })
+  }
+
+  window.eliminarUsuario = (id) => {
+    if (!confirm("¿Estás seguro de eliminar este usuario?")) return
+    fetch(API_URL + "/usuarios/" + id, {
+      method: "DELETE",
+      headers: getAuthHeader(),
+    })
+      .then((res) => {
+        if (!res.ok) throw new Error("Error al eliminar usuario")
+        alert("✅ Usuario eliminado")
+        cargarUsuarios()
+      })
+      .catch((error) => alert("❌ " + error.message))
+  }
+
+  // ========== GESTIÓN DE PEDIDOS ==========
+  let pedidosCache = []
+
+  function cargarPedidos() {
+    fetch(API_URL + "/pedidos", { headers: getAuthHeader() })
+      .then((r) => {
+        if (!r.ok) throw new Error("Error al cargar pedidos")
+        return r.json()
+      })
+      .then((data) => {
+        const pedidos = Array.isArray(data) ? data : data.pedidos || []
+        pedidosCache = pedidos
+
+        const contador = document.querySelector(".dashboard-card:nth-child(3) .count")
+        if (contador) contador.textContent = pedidos.length
+
+        actualizarDashboardResumen()
+
+        const tbody = document.querySelector("#lista-pedidos tbody")
+        if (!tbody) return
+        tbody.innerHTML = ""
+
+        if (pedidos.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;">No hay pedidos registrados</td></tr>'
+          return
+        }
+
+        pedidos.forEach((p) => {
+          const clienteObj = usuariosCache.find((u) => u.id_usuario === p.id_cliente)
+          const nombreCliente = clienteObj ? clienteObj.nombre_usuario : "Cliente #" + p.id_cliente
+          const fechaRaw = p.fecha_entrega || p.fecha_pedido || p.created_at
+          const fecha = fechaRaw ? new Date(fechaRaw).toLocaleDateString("es-AR") : "-"
+          const estado = p.estado_pedido || "pendiente"
+          const total = p.total != null ? "$" + Number.parseFloat(p.total).toFixed(2) : "$0.00"
+
+          const tr = document.createElement("tr")
+          tr.innerHTML =
+            "<td>#" + p.id_pedido + "</td>" +
+            "<td>" + nombreCliente + "</td>" +
+            "<td>" + fecha + "</td>" +
+            '<td><select onchange="cambiarEstadoPedido(' + p.id_pedido + ', this.value)" style="padding:4px; border-radius:4px;">' +
+              '<option value="pendiente"' + (estado === "pendiente" ? " selected" : "") + ">Pendiente</option>" +
+              '<option value="en_proceso"' + (estado === "en_proceso" ? " selected" : "") + ">En Proceso</option>" +
+              '<option value="completado"' + (estado === "completado" ? " selected" : "") + ">Completado</option>" +
+              '<option value="cancelado"' + (estado === "cancelado" ? " selected" : "") + ">Cancelado</option>" +
+            "</select></td>" +
+            "<td>" + total + "</td>" +
+            '<td><button class="btn-icon btn-eliminar" onclick="eliminarPedido(' + p.id_pedido + ')" title="Eliminar"><i class="fas fa-trash"></i></button></td>'
+          tbody.appendChild(tr)
         })
-          .then((res) => {
-            if (!res.ok) throw new Error("Error al eliminar proveedor")
-            alert("✅ Proveedor eliminado")
-            cargarProveedores()
-          })
-          .catch((error) => alert("❌ " + error.message))
+      })
+      .catch((error) => {
+        console.error("Error cargando pedidos:", error)
+      })
+  }
+
+  function guardarPedido(e) {
+    e.preventDefault()
+    const form = e.target
+    const btnSubmit = form.querySelector('button[type="submit"]')
+    const textoOriginal = btnSubmit.innerHTML
+    btnSubmit.disabled = true
+    btnSubmit.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Guardando...'
+
+    const pedidoData = {
+      id_cliente: Number.parseInt(document.getElementById("id_cliente").value, 10),
+      estado_pedido: document.getElementById("estado_pedido").value,
+      total: Number.parseFloat(document.getElementById("total_pedido").value),
+      metodo_pago: document.getElementById("metodo_pago").value,
+      fecha_entrega: document.getElementById("fecha_entrega").value,
+      direccion_envio: document.getElementById("direccion_envio").value.trim(),
+      notas: document.getElementById("notas_pedido").value.trim() || "Sin notas",
+    }
+
+    fetch(API_URL + "/pedidos", {
+      method: "POST",
+      headers: getAuthHeader(),
+      body: JSON.stringify(pedidoData),
+    })
+      .then(async (res) => {
+        const data = await res.json().catch(() => ({}))
+        if (!res.ok) throw new Error(data.error || data.message || "Error al crear pedido")
+        return data
+      })
+      .then(() => {
+        alert("✅ Pedido creado exitosamente")
+        form.reset()
+        cargarPedidos()
+      })
+      .catch((error) => {
+        console.error("Error:", error)
+        alert("❌ " + error.message)
+      })
+      .finally(() => {
+        btnSubmit.disabled = false
+        btnSubmit.innerHTML = textoOriginal
+      })
+  }
+
+  window.cambiarEstadoPedido = (id, nuevoEstado) => {
+    const pedidoActual = pedidosCache.find((p) => p.id_pedido === id)
+    if (!pedidoActual) return
+
+    const payload = {
+      id_cliente: pedidoActual.id_cliente,
+      estado_pedido: nuevoEstado,
+      total: pedidoActual.total,
+      metodo_pago: pedidoActual.metodo_pago,
+      notas: pedidoActual.notas,
+      direccion_envio: pedidoActual.direccion_envio,
+      fecha_entrega: pedidoActual.fecha_entrega ? pedidoActual.fecha_entrega.split("T")[0] : null,
+    }
+
+    fetch(API_URL + "/pedidos/" + id, {
+      method: "PUT",
+      headers: getAuthHeader(),
+      body: JSON.stringify(payload),
+    })
+      .then((res) => {
+        if (!res.ok) throw new Error("Error al actualizar estado")
+        alert("✅ Estado del pedido #" + id + " actualizado")
+        cargarPedidos()
+      })
+      .catch((error) => {
+        alert("❌ " + error.message)
+        cargarPedidos()
+      })
+  }
+
+  window.eliminarPedido = (id) => {
+    if (!confirm("¿Estás seguro de eliminar este pedido?")) return
+    fetch(API_URL + "/pedidos/" + id, {
+      method: "DELETE",
+      headers: getAuthHeader(),
+    })
+      .then((res) => {
+        if (!res.ok) throw new Error("Error al eliminar pedido")
+        alert("✅ Pedido eliminado")
+        cargarPedidos()
+      })
+      .catch((error) => alert("❌ " + error.message))
+  }
+
+  // ========== GESTIÓN DE PROVEEDORES ==========
+  function cargarProveedores() {
+    fetch(API_URL + "/proveedores", { headers: getAuthHeader() })
+      .then((r) => {
+        if (!r.ok) throw new Error("Error al cargar proveedores")
+        return r.json()
+      })
+      .then((data) => {
+        const proveedores = Array.isArray(data) ? data : data.proveedores || []
+        const contador = document.querySelector(".dashboard-card:nth-child(4) .count")
+        if (contador) contador.textContent = proveedores.length
+
+        const tbody = document.querySelector("#lista-proveedores tbody")
+        if (!tbody) return
+        tbody.innerHTML = ""
+
+        if (proveedores.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;">No hay proveedores registrados</td></tr>'
+          return
+        }
+
+        proveedores.forEach((prov) => {
+          const tr = document.createElement("tr")
+          tr.innerHTML =
+            "<td>" + prov.id_proveedor + "</td>" +
+            "<td><strong>" + prov.nombre_proveedor + "</strong><br><small>Contacto: " + (prov.contacto_nombre || "-") + "</small></td>" +
+            "<td>" + (prov.contacto_email || "-") + "</td>" +
+            "<td>" + (prov.contacto_telefono || "-") + "</td>" +
+            '<td style="text-transform: capitalize;">' + (prov.tipo_material || "-") + "</td>" +
+            '<td><button class="btn-icon btn-eliminar" onclick="eliminarProveedor(' + prov.id_proveedor + ')" title="Eliminar"><i class="fas fa-trash"></i></button></td>'
+          tbody.appendChild(tr)
+        })
+      })
+      .catch((error) => {
+        console.error("Error cargando proveedores:", error)
+      })
+  }
+
+  function guardarProveedor(e) {
+    e.preventDefault()
+    const form = e.target
+    const btnSubmit = form.querySelector('button[type="submit"]')
+    const textoOriginal = btnSubmit.innerHTML
+    btnSubmit.disabled = true
+    btnSubmit.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Guardando...'
+
+    const proveedorData = {
+      nombre_proveedor: document.getElementById("nombre_proveedor").value.trim(),
+      contacto_nombre: document.getElementById("contacto_nombre").value.trim(),
+      contacto_email: document.getElementById("email_proveedor").value.trim(),
+      contacto_telefono: document.getElementById("telefono_proveedor").value.trim(),
+      direccion: document.getElementById("direccion_proveedor").value.trim(),
+      tipo_material: document.getElementById("tipo_material").value,
+      notas: "Proveedor registrado desde panel admin",
+    }
+
+    fetch(API_URL + "/proveedores", {
+      method: "POST",
+      headers: getAuthHeader(),
+      body: JSON.stringify(proveedorData),
+    })
+      .then(async (res) => {
+        const data = await res.json().catch(() => ({}))
+        if (!res.ok) throw new Error(data.error || data.message || "Error al guardar proveedor")
+        return data
+      })
+      .then(() => {
+        alert("✅ Proveedor agregado exitosamente")
+        form.reset()
+        cargarProveedores()
+      })
+      .catch((error) => {
+        console.error("Error:", error)
+        alert("❌ " + error.message)
+      })
+      .finally(() => {
+        btnSubmit.disabled = false
+        btnSubmit.innerHTML = textoOriginal
+      })
+  }
+
+  window.eliminarProveedor = (id) => {
+    if (!confirm("¿Estás seguro de eliminar este proveedor?")) return
+    fetch(API_URL + "/proveedores/" + id, {
+      method: "DELETE",
+      headers: getAuthHeader(),
+    })
+      .then((res) => {
+        if (!res.ok) throw new Error("Error al eliminar proveedor")
+        alert("✅ Proveedor eliminado")
+        cargarProveedores()
+      })
+      .catch((error) => alert("❌ " + error.message))
+  }
+
+  // ========== DASHBOARD DINÁMICO ==========
+  function actualizarDashboardResumen() {
+    const pendingList = document.querySelector(".pending-list")
+    if (pendingList) {
+      const pendientes = pedidosCache.filter((p) => p.estado_pedido === "pendiente" || p.estado_pedido === "en_proceso")
+      if (pendientes.length === 0) {
+        pendingList.innerHTML = '<li><span class="pending-text">No hay pedidos pendientes</span></li>'
+      } else {
+        pendingList.innerHTML = pendientes.slice(0, 5).map((p) => {
+          const clienteObj = usuariosCache.find((u) => u.id_usuario === p.id_cliente)
+          const nombre = clienteObj ? clienteObj.nombre_usuario : "Cliente #" + p.id_cliente
+          return '<li><span class="pending-id">#' + p.id_pedido + '</span> <span class="pending-client">' + nombre + '</span> <span class="pending-status">' + p.estado_pedido + '</span></li>'
+        }).join("")
       }
     }
+
+    const activityList = document.querySelector(".activity-list")
+    if (activityList) {
+      const items = []
+      pedidosCache.slice(0, 2).forEach((p) => {
+        items.push('<li><span class="activity-time">Pedido</span> <span class="activity-text">Pedido #' + p.id_pedido + ' (' + p.estado_pedido + ') - $' + Number.parseFloat(p.total || 0).toFixed(2) + '</span></li>')
+      })
+      usuariosCache.slice(-2).forEach((u) => {
+        items.push('<li><span class="activity-time">Usuario</span> <span class="activity-text">' + u.nombre_usuario + ' (' + u.rol + ')</span></li>')
+      })
+      productosData.slice(0, 2).forEach((prod) => {
+        items.push('<li><span class="activity-time">Producto</span> <span class="activity-text">' + prod.nombre_producto + ' (Stock: ' + prod.stock + ')</span></li>')
+      })
+      if (items.length > 0) {
+        activityList.innerHTML = items.slice(0, 5).join("")
+      }
+    }
+  }
+
       
   // ========== INICIALIZACIÓN ==========
 
@@ -1221,6 +1266,17 @@ document.addEventListener("DOMContentLoaded", () => {
     if (filtroCategoria) filtroCategoria.addEventListener("change", aplicarFiltros)
     if (filtroStock) filtroStock.addEventListener("change", aplicarFiltros)
     if (btnLimpiarFiltros) btnLimpiarFiltros.addEventListener("click", limpiarFiltros)
+
+    // El toggle del ojito de contraseña de usuario junto a los `.onsubmit`:
+    const togglePassUsuario = document.getElementById("toggle-pass-usuario");
+    const passUsuarioInput = document.getElementById("password_usuario");
+    if (togglePassUsuario && passUsuarioInput) {
+      togglePassUsuario.addEventListener("click", () => {
+        const esPassword = passUsuarioInput.type === "password";
+        passUsuarioInput.type = esPassword ? "text" : "password";
+        togglePassUsuario.innerHTML = esPassword ? '<i class="fas fa-eye-slash"></i>' : '<i class="fas fa-eye"></i>';
+      });
+    }
 
     // Vista previa de imagen
     configurarVistaPrevia()

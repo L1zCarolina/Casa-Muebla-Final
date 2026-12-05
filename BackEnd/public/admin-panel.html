@@ -31,6 +31,7 @@
     
                     <ul class="nav-links">
                         <li><a href="index.html">Inicio</a></li>
+                        <li><a href="catalogo.html">Catálogo</a></li>
                         <li><a href="nosotros.html">Nosotros</a></li>
                         <li><a href="servicios.html">Servicios</a></li>
                         <li><a href="contacto.html">Contacto</a></li>
@@ -179,14 +180,20 @@
                                 <input type="email" id="email_usuario" name="email_usuario" required>
                             </div>
                             <div class="form-group">
-                                <label for="password_usuario">Contraseña:</label>
-                                <input type="password" id="password_usuario" name="password_usuario" required>
+                                <label for="password_usuario">Contraseña (mín. 8 caracteres, 1 mayúscula y 1 número):</label>
+                                <div style="position: relative; display: flex; align-items: center;">
+                                    <input type="password" id="password_usuario" name="password_usuario" required style="width: 100%; padding-right: 40px;">
+                                    <button type="button" id="toggle-pass-usuario" style="position: absolute; right: 10px; background: none; border: none; cursor: pointer; color: #666;">
+                                        <i class="fas fa-eye"></i>
+                                    </button>
+                                </div>
                             </div>
                             <div class="form-group">
                                 <label for="rol_usuario">Rol:</label>
                                 <select id="rol_usuario" name="rol_usuario" required>
-                                    <option value="admin">Administrador</option>
+                                    <option value="cliente">Cliente</option>
                                     <option value="empleado">Empleado</option>
+                                    <option value="admin">Administrador</option>
                                 </select>
                             </div>
                             <button type="submit" class="boton-panel">Registrar Usuario</button>
@@ -368,25 +375,54 @@
                     <div class="panel-section" id="pedidos">
                         <h2>Gestión de Pedidos</h2>
                         <form id="formulario-pedido" class="panel-form">
-                            <div class="form-group">
-                                <label for="nombre_cliente">Nombre del Cliente:</label>
-                                <input type="text" id="nombre_cliente" name="nombre_cliente" placeholder="Ej: Juan Pérez" required>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="id_cliente">Cliente:</label>
+                                    <select id="id_cliente" name="id_cliente" required>
+                                        <option value="">Cargando clientes...</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="estado_pedido">Estado:</label>
+                                    <select id="estado_pedido" name="estado_pedido" required>
+                                        <option value="pendiente">Pendiente</option>
+                                        <option value="en_proceso">En Proceso</option>
+                                        <option value="completado">Completado</option>
+                                        <option value="cancelado">Cancelado</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="total_pedido">Total ($):</label>
+                                    <input type="number" id="total_pedido" name="total" step="0.01" min="0" placeholder="Ej: 45000" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="metodo_pago">Método de Pago:</label>
+                                    <select id="metodo_pago" name="metodo_pago" required>
+                                        <option value="Transferencia">Transferencia</option>
+                                        <option value="Efectivo">Efectivo</option>
+                                        <option value="Tarjeta">Tarjeta</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="fecha_entrega">Fecha de Entrega Estimada:</label>
+                                    <input type="date" id="fecha_entrega" name="fecha_entrega" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="direccion_envio">Dirección de Envío:</label>
+                                    <input type="text" id="direccion_envio" name="direccion_envio" placeholder="Calle, número, localidad" required>
+                                </div>
                             </div>
                             <div class="form-group">
-                                <label for="fecha_pedido">Fecha del Pedido:</label>
-                                <input type="date" id="fecha_pedido" name="fecha_pedido" required>
-                            </div>
-                            <div class="form-group">
-                                <label for="estado_pedido">Estado:</label>
-                                <select id="estado_pedido" name="estado_pedido" required>
-                                    <option value="pendiente">Pendiente</option>
-                                    <option value="en_proceso">En Proceso</option>
-                                    <option value="completado">Completado</option>
-                                    <option value="cancelado">Cancelado</option>
-                                </select>
+                                <label for="notas_pedido">Notas / Detalle del Pedido:</label>
+                                <input type="text" id="notas_pedido" name="notas" placeholder="Ej: Mesa ratona roble 120x60">
                             </div>
                             <button type="submit" class="boton-panel">Crear Pedido</button>
                         </form>
+
                         <div class="panel-table-container">
                             <h3>Pedidos Registrados</h3>
                             <div id="lista-pedidos" class="panel-table">
@@ -413,35 +449,46 @@
                     <div class="panel-section" id="proveedores">
                         <h2>Gestión de Proveedores</h2>
                         <form id="formulario-proveedor" class="panel-form">
-                            <div class="form-group">
-                                <label for="nombre_proveedor">Nombre del Proveedor:</label>
-                                <input type="text" id="nombre_proveedor" name="nombre_proveedor" required>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="nombre_proveedor">Nombre de la Empresa / Proveedor:</label>
+                                    <input type="text" id="nombre_proveedor" name="nombre_proveedor" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="contacto_nombre">Persona de Contacto:</label>
+                                    <input type="text" id="contacto_nombre" name="contacto_nombre" placeholder="Ej: Carlos Gómez" required>
+                                </div>
                             </div>
-                            <div class="form-group">
-                                <label for="email_proveedor">Email:</label>
-                                <input type="email" id="email_proveedor" name="email_proveedor" required>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="email_proveedor">Email:</label>
+                                    <input type="email" id="email_proveedor" name="contacto_email" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="telefono_proveedor">Teléfono:</label>
+                                    <input type="tel" id="telefono_proveedor" name="contacto_telefono" placeholder="Ej: 11-4567-8901" required>
+                                </div>
                             </div>
-                            <div class="form-group">
-                                <label for="telefono_proveedor">Teléfono:</label>
-                                <input type="tel" id="telefono_proveedor" name="telefono_proveedor" required>
-                            </div>
-                            <div class="form-group">
-                                <label for="direccion_proveedor">Dirección:</label>
-                                <input type="text" id="direccion_proveedor" name="direccion_proveedor" required>
-                            </div>
-                            <div class="form-group">
-                                <label for="tipo_material">Tipo de Material:</label>
-                                <select id="tipo_material" name="tipo_material" required>
-                                    <option value="">Seleccionar tipo</option>
-                                    <option value="madera">Madera</option>
-                                    <option value="metal">Metal</option>
-                                    <option value="vidrio">Vidrio</option>
-                                    <option value="textil">Textil</option>
-                                    <option value="otro">Otro</option>
-                                </select>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="direccion_proveedor">Dirección:</label>
+                                    <input type="text" id="direccion_proveedor" name="direccion" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="tipo_material">Tipo de Material:</label>
+                                    <select id="tipo_material" name="tipo_material" required>
+                                        <option value="">Seleccionar tipo</option>
+                                        <option value="madera">Madera</option>
+                                        <option value="metal">Metal</option>
+                                        <option value="vidrio">Vidrio</option>
+                                        <option value="textil">Textil</option>
+                                        <option value="otro">Otro</option>
+                                    </select>
+                                </div>
                             </div>
                             <button type="submit" class="boton-panel">Agregar Proveedor</button>
                         </form>
+
                         <div class="panel-table-container">
                             <h3>Proveedores Registrados</h3>
                             <div id="lista-proveedores" class="panel-table">

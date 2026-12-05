@@ -5,10 +5,22 @@ const fs = require("fs");
 const path = require("path");
 
 // Códigos de autorización para roles especiales
+const JWT_SECRET = process.env.JWT_SECRET || process.env.SECRET_KEY || "casa_muebla_secret_2024";
 const AUTHORIZATION_CODES = {
-  empleado: "EMP2024",
-  admin: "ADM2024",
+  empleado: process.env.EMP_CODE || "EMP2024",
+  admin: process.env.ADMIN_CODE || "ADM2024",
 };
+const PASSWORD_REGEX = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{8,}$/;
+
+// Verificador auxiliar de permisos de administrador
+const esAdmin = (req, res) => {
+  if (!req.user || req.user.rol !== "admin") {
+    res.status(403).json({ error: "Acceso denegado: se requiere rol de administrador." });
+    return false;
+  }
+  return true;
+};
+
 
 // Función auxiliar para eliminar archivos de forma segura 
 const eliminarArchivoSeguro = (fileName) => {
@@ -78,7 +90,7 @@ const register = (req, res) => {
           return res.status(500).json({ message: "No se pudo registrar el usuario", error: error.message });
         }
 
-        const token = jwt.sign(
+        const token = JWT_SECRET(
           { id_usuario: result.insertId, nombre_usuario, email_usuario, rol: rolFinal, foto_perfil },
           process.env.SECRET_KEY || process.env.JWT_SECRET || process.env.SECRET_KEY || "tu_clave_secreta",    
           { expiresIn: "24h" }
@@ -117,7 +129,7 @@ const login = (req, res) => {
         return res.status(401).json({ auth: false, token: null, message: "Contraseña incorrecta" });
       }
 
-      const token = jwt.sign(
+      const token = JWT_SECRET(
         { id_usuario: user.id_usuario, nombre_usuario: user.nombre_usuario, email_usuario: user.email_usuario, rol: user.rol, foto_perfil: user.foto_perfil },
         process.env.SECRET_KEY || process.env.JWT_SECRET || process.env.SECRET_KEY || "tu_clave_secreta",
         { expiresIn: "24h" }
@@ -168,9 +180,10 @@ const changePassword = (req, res) => {
   if (!password_actual || !password_nueva) {
     return res.status(400).json({ message: "Ambas contraseñas son obligatorias" });
   }
-  if (password_nueva.length < 6) {
-    return res.status(400).json({ message: "La nueva contraseña debe tener al menos 6 caracteres" });
+  if (!PASSWORD_REGEX.test(password_nueva)) {
+    return res.status(400).json({ message: "La nueva contraseña debe tener al menos 8 caracteres, mayúscula, minúscula y número" });
   }
+  
 
   db.query("SELECT password FROM usuarios WHERE id_usuario = ?", [req.userId], (error, results) => {
     if (error || results.length === 0) return res.status(500).json({ message: "Error al buscar el usuario" });
@@ -191,6 +204,8 @@ const changePassword = (req, res) => {
 // ==========================================
 
 const allUsers = (req, res) => {
+  if (!esAdmin(req, res)) return;
+
   const sql = "SELECT id_usuario, nombre_usuario, email_usuario, fecha_registro, foto_perfil, rol, activo FROM usuarios";
   db.query(sql, (error, rows) => {
     if (error) return res.status(500).json({ error: "Error al obtener los usuarios" });
@@ -199,6 +214,8 @@ const allUsers = (req, res) => {
 };
 
 const showUser = (req, res) => {
+  if (!esAdmin(req, res)) return;
+
   const { id_usuario } = req.params;
   const sql = "SELECT id_usuario, nombre_usuario, email_usuario, fecha_registro, foto_perfil, rol, activo FROM usuarios WHERE id_usuario = ?";
   db.query(sql, [id_usuario], (error, rows) => {
@@ -209,6 +226,8 @@ const showUser = (req, res) => {
 };
 
 const storeUser = (req, res) => {
+  if (!esAdmin(req, res)) return;
+
   const foto_perfil = req.file ? (req.file.path && req.file.path.startsWith("http") ? req.file.path : (req.file.path && req.file.path.startsWith("http") ? req.file.path : req.file.filename)) : null;
   const { nombre_usuario, email_usuario, password, rol = "cliente" } = req.body;
 
@@ -232,28 +251,54 @@ const storeUser = (req, res) => {
 };
 
 const updateUser = (req, res) => {
+  if (!esAdmin(req, res)) return;
   const { id_usuario } = req.params;
   const { nombre_usuario, email_usuario, password, rol, activo = 1 } = req.body;
-  const foto_perfil = req.file ? (req.file.path && req.file.path.startsWith("http") ? req.file.path : (req.file.path && req.file.path.startsWith("http") ? req.file.path : req.file.filename)) : null;
+  const foto_perfil = req.file ? (req.file.path && req.file.path.startsWith("http") ? req.file.path : req.file.filename) : null;
 
-  if (!nombre_usuario || !email_usuario || !password || !rol) {
+  if (!nombre_usuario || !email_usuario || !rol) {
     if (foto_perfil) eliminarArchivoSeguro(foto_perfil);
-    return res.status(400).json({ message: "Campos faltantes para actualizar el usuario." });
+    return res.status(400).json({ error: "Nombre, email y rol son obligatorios." });
   }
 
-  bcrypt.hash(password, 10, (err, hashedPassword) => {
-    if (err) return res.status(500).json({ error: "Error al encriptar la contraseña" });
+  const ejecutarUpdate = (hashedPassword) => {
+    let campos = ["nombre_usuario=?", "email_usuario=?", "rol=?", "activo=?"];
+    let valores = [nombre_usuario, email_usuario, rol, activo];
 
-    const sql = "UPDATE usuarios SET nombre_usuario=?, email_usuario=?, password=?, foto_perfil=?, rol=?, activo=? WHERE id_usuario=?";
-    db.query(sql, [nombre_usuario, email_usuario, hashedPassword, foto_perfil, rol, activo, id_usuario], (error, result) => {
+    if (hashedPassword) {
+      campos.push("password=?");
+      valores.push(hashedPassword);
+    }
+    if (foto_perfil) {
+      campos.push("foto_perfil=?");
+      valores.push(foto_perfil);
+    }
+    valores.push(id_usuario);
+
+    const sql = `UPDATE usuarios SET ${campos.join(", ")} WHERE id_usuario=?`;
+    db.query(sql, valores, (error, result) => {
       if (error) return res.status(500).json({ error: "Error al actualizar el usuario" });
       if (result.affectedRows === 0) return res.status(404).json({ error: "Usuario no encontrado" });
-      res.json({ id_usuario, nombre_usuario, email_usuario, rol, foto_perfil, activo });
+      res.json({ id_usuario, nombre_usuario, email_usuario, rol, activo });
     });
-  });
+  };
+
+  if (password && password.trim() !== "") {
+    if (!PASSWORD_REGEX.test(password)) {
+      return res.status(400).json({ error: "La contraseña debe tener 8+ caracteres, mayúscula, minúscula y número" });
+    }
+    bcrypt.hash(password, 10, (err, hash) => {
+      if (err) return res.status(500).json({ error: "Error al encriptar la contraseña" });
+      ejecutarUpdate(hash);
+    });
+  } else {
+    ejecutarUpdate(null);
+  }
 };
 
 const updatePartialUser = (req, res) => {
+  if (!esAdmin(req, res)) return;
+
   const { id_usuario } = req.params;
   const { nombre_usuario, email_usuario, rol, activo } = req.body;
   const foto_perfil = req.file ? (req.file.path && req.file.path.startsWith("http") ? req.file.path : (req.file.path && req.file.path.startsWith("http") ? req.file.path : req.file.filename)) : null;
@@ -281,6 +326,8 @@ const updatePartialUser = (req, res) => {
 };
 
 const destroyUser = (req, res) => {
+  if (!esAdmin(req, res)) return;
+
   const { id_usuario } = req.params;
   const sql = "DELETE FROM usuarios WHERE id_usuario=?";
   db.query(sql, [id_usuario], (error, result) => {

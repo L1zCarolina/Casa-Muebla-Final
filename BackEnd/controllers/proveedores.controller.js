@@ -138,7 +138,7 @@
         contacto_telefono: contacto_telefono.trim(),
         contacto_email: contacto_email.trim(),
         direccion: direccion.trim(),
-        notas: notas.trim(),
+        notas: notas ? notas.trim() : null,
         activo: activo !== undefined ? activo : 1,
         }
 
@@ -191,11 +191,9 @@
         })
     }
 
-    if (!isValidPhone(contacto_telefono.trim())) {
-        return res.status(400).json({
-        error: "ERROR: El formato del teléfono no es válido",
-        campo_invalido: "contacto_telefono",
-        })
+    function isValidPhone(phone) {
+        const phoneRegex = /^[\d\s\-()+]+$/;
+        return phoneRegex.test(phone) && phone.length >= 8;
     }
 
     const sql = `
