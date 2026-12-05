@@ -90,9 +90,9 @@ const register = (req, res) => {
           return res.status(500).json({ message: "No se pudo registrar el usuario", error: error.message });
         }
 
-        const token = JWT_SECRET(
+        const token = jwt.sign(
           { id_usuario: result.insertId, nombre_usuario, email_usuario, rol: rolFinal, foto_perfil },
-          process.env.SECRET_KEY || process.env.JWT_SECRET || process.env.SECRET_KEY || "tu_clave_secreta",    
+          JWT_SECRET,
           { expiresIn: "24h" }
         );
 
@@ -129,9 +129,9 @@ const login = (req, res) => {
         return res.status(401).json({ auth: false, token: null, message: "Contraseña incorrecta" });
       }
 
-      const token = JWT_SECRET(
+      const token = jwt.sign(
         { id_usuario: user.id_usuario, nombre_usuario: user.nombre_usuario, email_usuario: user.email_usuario, rol: user.rol, foto_perfil: user.foto_perfil },
-        process.env.SECRET_KEY || process.env.JWT_SECRET || process.env.SECRET_KEY || "tu_clave_secreta",
+        JWT_SECRET,
         { expiresIn: "24h" }
       );
 
