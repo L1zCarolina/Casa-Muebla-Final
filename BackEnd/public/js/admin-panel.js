@@ -407,11 +407,14 @@ document.addEventListener("DOMContentLoaded", () => {
       headers: { Authorization: `Bearer ${token}` },
       body: formData,
     })
-      .then(async (res) => {
-        const data = await res.json().catch(() => ({}));
-        if (!res.ok) throw new Error(data.error || data.mensaje || "No se pudo guardar el producto");
-        return data;
-      })
+    .then(async (res) => {
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        const msg = typeof data.error === "string" ? data.error : data.message || "Error HTTP " + res.status;
+        throw new Error(msg);
+      }
+      return data;
+    })
       .then((data) => {
         console.log("Datos recibidos:", data)
 
@@ -609,7 +612,7 @@ document.addEventListener("DOMContentLoaded", () => {
     document.body.appendChild(modal)
   }
 
-  // ========== EXPORTAR A GOOGLE SHEETS MEJORADO ==========
+  // ========== EXPORTAR EN PLANILLAS ==========
   window.exportarTablaExcel = () => {
     fetch(`${API_URL}/productos`)
       .then((response) => response.json())
@@ -691,6 +694,48 @@ document.addEventListener("DOMContentLoaded", () => {
         mostrarMensaje("❌ Error al exportar tabla", "error")
       })
   }
+
+    // ========== EXPORTAR OTRAS SECCIONES A CSV (GOOGLE SHEETS / EXCEL) ==========
+    window.exportarSeccionCSV = (tipo) => {
+      let datos = [];
+      if (tipo === "usuarios") datos = usuariosCache;
+      if (tipo === "pedidos") datos = pedidosCache;
+      if (tipo === "proveedores") {
+        const filas = document.querySelectorAll("#lista-proveedores tbody tr");
+        filas.forEach((tr) => {
+          const c = tr.querySelectorAll("td");
+          if (c.length >= 5) {
+            datos.push({
+              ID: c[0].innerText,
+              Proveedor: c[1].innerText.replace(/\n/g, " "),
+              Email: c[2].innerText,
+              Telefono: c[3].innerText,
+              Material: c[4].innerText,
+            });
+          }
+        });
+      }
+  
+      if (!datos || datos.length === 0) {
+        alert("No hay datos cargados para exportar en " + tipo);
+        return;
+      }
+  
+      const headers = Object.keys(datos[0]).filter((k) => k !== "password");
+      const csv = [
+        headers.join(","),
+        ...datos.map((row) => headers.map((h) => '"' + String(row[h] ?? "").replace(/"/g, '""') + '"').join(",")),
+      ].join("\n");
+  
+      const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(blob);
+      link.download = tipo + "_casa_muebla_" + new Date().toISOString().split("T")[0] + ".csv";
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    };
+  
 
   // ========== FILTROS ==========
 

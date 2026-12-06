@@ -169,7 +169,16 @@
                     
                     <!-- Gestión de Usuarios -->
                     <div class="panel-section" id="usuarios">
-                        <h2>Gestión de Usuarios</h2>
+                        <div class="productos-header">
+                            <h2>Gestión de Usuarios</h2>
+                            <div class="productos-controles">
+                                <button type="button" onclick="exportarSeccionCSV('usuarios')" class="boton-panel" style="background-color: #28a745;">
+                                    <i class="fas fa-file-csv"></i> Exportar Planilla
+                                </button>
+                            </div>
+                        </div>
+                        
+                        
                         <form id="formulario-usuario" class="panel-form">
                             <div class="form-group">
                                 <label for="nombre_usuario">Nombre de Usuario:</label>
@@ -219,7 +228,7 @@
                         </div>
                     </div>
                     
-                    <!-- Gestión de Productos MEJORADA -->
+                    <!-- Gestión de Productos -->
                     <div class="panel-section" id="productos">
                         <!-- Mensaje de estado -->
                         <div id="mensaje-productos" class="mensaje-estado"></div>
@@ -231,7 +240,7 @@
                                     <i class="fas fa-table"></i> Vista Tabla
                                 </button>
                                 <button onclick="exportarTablaExcel()" class="boton-panel" style="background-color: #28a745;">
-                                    <i class="fas fa-file-excel"></i> Exportar Excel
+                                    <i class="fas fa-file-excel"></i> Exportar Planilla
                                 </button>
                                 <button id="btn-nuevo-producto" class="boton-panel">
                                     <i class="fas fa-plus"></i> Nuevo Producto
@@ -373,7 +382,16 @@
                     
                     <!-- Gestión de Pedidos -->
                     <div class="panel-section" id="pedidos">
-                        <h2>Gestión de Pedidos</h2>
+                        <div class="productos-header">
+                            <h2>Gestión de pedidos</h2>
+                            <div class="productos-controles">
+                                <button type="button" onclick="exportarSeccionCSV('usuarios')" class="boton-panel" style="background-color: #28a745;">
+                                    <i class="fas fa-file-csv"></i> Exportar Planilla
+                                </button>
+                            </div>
+                        </div>
+                        
+
                         <form id="formulario-pedido" class="panel-form">
                             <div class="form-row">
                                 <div class="form-group">
@@ -447,7 +465,16 @@
                     
                     <!-- Gestión de Proveedores -->
                     <div class="panel-section" id="proveedores">
-                        <h2>Gestión de Proveedores</h2>
+                        <div class="productos-header">
+                            <h2>Gestión de Proveedores</h2>
+                            <div class="productos-controles">
+                                <button type="button" onclick="exportarSeccionCSV('usuarios')" class="boton-panel" style="background-color: #28a745;">
+                                    <i class="fas fa-file-csv"></i> Exportar Planilla
+                                </button>
+                            </div>
+                        </div>
+                        
+
                         <form id="formulario-proveedor" class="panel-form">
                             <div class="form-row">
                                 <div class="form-group">

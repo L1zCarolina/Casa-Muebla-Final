@@ -34,15 +34,51 @@ const showOrder = (req, res) => {
 const storeOrder = (req, res) => {
     const { id_cliente, estado_pedido, total, metodo_pago, notas, direccion_envio, fecha_entrega } = req.body;
 
-    const sql = "INSERT INTO pedidos (id_cliente, estado_pedido, total, metodo_pago, notas, direccion_envio, fecha_entrega) VALUES (?,?,?, ?,?,?,?)";
-
-    db.query(sql,[ id_cliente, estado_pedido, total, metodo_pago || null, notas || null, direccion_envio || null, fecha_entrega || null], (error, result) => {
-        if(error){
-            return res.status(500).json({error : "ERROR: Intente mas tarde por favor"});
+    const insertarPedido = (clienteIdFinal) => {
+    const sql = "INSERT INTO pedidos (id_cliente, estado_pedido, total, metodo_pago, notas, direccion_envio, fecha_entrega) VALUES (?,?,?,?,?,?,?)";
+    db.query(
+        sql,
+        [clienteIdFinal, estado_pedido || "pendiente", total || 0, metodo_pago || null, notas || null, direccion_envio || null, fecha_entrega || null],
+        (error, result) => {
+        if (error) {
+            console.error("Error SQL al crear pedido:", error.message);
+            return res.status(500).json({ error: "Error al crear pedido: " + error.message });
         }
-        const pedido = { id_pedido: result.insertId, id_cliente, estado_pedido, total, metodo_pago, notas, direccion_envio, fecha_entrega };
-        res.status(201).json(pedido);
-    });     
+        res.status(201).json({
+            id_pedido: result.insertId,
+            id_cliente: clienteIdFinal,
+            estado_pedido: estado_pedido || "pendiente",
+            total,
+            metodo_pago,
+            notas,
+            direccion_envio,
+            fecha_entrega,
+        });
+        }
+    );
+    };
+
+    // Verificar si el ID ya existe en clientes; si no, buscarlo en usuarios y crear su registro en clientes
+    db.query("SELECT id_cliente FROM clientes WHERE id_cliente = ? OR id_usuario = ?", [id_cliente, id_cliente], (err, rows) => {
+    if (!err && rows.length > 0) {
+        return insertarPedido(rows[0].id_cliente);
+    }
+
+    db.query("SELECT id_usuario, nombre_usuario FROM usuarios WHERE id_usuario = ?", [id_cliente], (uErr, uRows) => {
+        if (uErr || uRows.length === 0) {
+        return insertarPedido(null); // La columna id_cliente permite NULL en tu SQL
+        }
+        const nombre = uRows[0].nombre_usuario || "Cliente";
+        db.query(
+        "INSERT INTO clientes (id_usuario, nombre_cliente, apellido_cliente, direccion_cliente) VALUES (?, ?, ?, ?)",
+        [uRows[0].id_usuario, nombre, "-", direccion_envio || null],
+        (insErr, insRes) => {
+            if (insErr) return insertarPedido(null);
+            insertarPedido(insRes.insertId);
+        }
+        );
+    });
+    });
 };
 
 //// METODO PUT  ////
