@@ -170,14 +170,19 @@
                     <!-- Gestión de Usuarios -->
                     <div class="panel-section" id="usuarios">
                         <div class="productos-header">
-                            <h2>Gestión de Usuarios</h2>
+                            <h2>Gestión de Pedidos</h2>
                             <div class="productos-controles">
-                                <button type="button" onclick="exportarSeccionCSV('usuarios')" class="boton-panel" style="background-color: #28a745;">
+                                <button type="button" onclick="exportarSeccionCSV('pedidos')" class="boton-panel" style="background-color: #28a745;">
                                     <i class="fas fa-file-csv"></i> Exportar Planilla
+                                </button>
+                                <button type="button" onclick="toggleFormSeccion('form-pedido-box')" class="boton-panel">
+                                    <i class="fas fa-plus"></i> Nuevo Pedido
                                 </button>
                             </div>
                         </div>
-                        
+                        <div id="form-pedido-box" style="display: none;">
+                            <!-- Acá adentro va <form id="formulario-pedido">  -->
+                        </div>                        
                         
                         <form id="formulario-usuario" class="panel-form">
                             <div class="form-group">
@@ -256,9 +261,13 @@
                                 
                                 <div class="form-row">
                                     <div class="form-group">
-                                        <label for="nombre_producto">Nombre del Producto <span class="required">*</span></label>
-                                        <input type="text" id="nombre_producto" name="nombre_producto" required>
-                                    </div>
+                                        <label for="stock">Disponibilidad / Stock <span class="required">*</span></label>
+                                        <select id="stock" name="stock" required>
+                                            <option value="15">En stock (Disponible)</option>
+                                            <option value="5">A pedido / Fabricación (Consultar)</option>
+                                            <option value="0">Sin stock</option>
+                                        </select>
+                                    </div>                                    
                                     <div class="form-group">
                                         <label for="categoria">Categoría <span class="required">*</span></label>
                                         <select id="categoria" name="id_categoria" required>
@@ -269,6 +278,10 @@
                                             <option value="4">Muebles de comedor</option>
                                             <option value="5">Muebles de dormitorio</option>
                                             <option value="6">Muebles de oficina</option>
+                                            <option value="7">Muebles de cocina</option>
+                                            <option value="8">Muebles de baño</option>
+                                            <option value="9">Exterior / Otros</option>
+                                            <option value="10">A medida / Otros</option>
                                         </select>
                                     </div>
                                 </div>
@@ -320,7 +333,7 @@
                             <div style="display: flex; gap: 15px; align-items: center; flex-wrap: wrap;">
                                 <div style="flex: 1; min-width: 200px;">
                                     <input type="text" id="buscar-producto" placeholder="Buscar productos..." 
-                                           style="width: 100%; padding: 8px 12px; border: 1px solid #ddd; border-radius: 5px;">
+                                        style="width: 100%; padding: 8px 12px; border: 1px solid #ddd; border-radius: 5px;">
                                 </div>
                                 <div>
                                     <select id="filtro-categoria" style="padding: 8px 12px; border: 1px solid #ddd; border-radius: 5px;">
@@ -331,6 +344,10 @@
                                         <option value="4">Muebles de comedor</option>
                                         <option value="5">Muebles de dormitorio</option>
                                         <option value="6">Muebles de oficina</option>
+                                        <option value="7">Muebles de cocina</option>
+                                        <option value="8">Muebles de baño</option>
+                                        <option value="9">Exterior / Jardín</option>
+                                        <option value="10">A medida / Otros </option>
                                     </select>
                                 </div>
                                 <div>
@@ -493,12 +510,17 @@
                         <div class="productos-header">
                             <h2>Gestión de Proveedores</h2>
                             <div class="productos-controles">
-                                <button type="button" onclick="exportarSeccionCSV('usuarios')" class="boton-panel" style="background-color: #28a745;">
+                                <button type="button" onclick="exportarSeccionCSV('proveedores')" class="boton-panel" style="background-color: #28a745;">
                                     <i class="fas fa-file-csv"></i> Exportar Planilla
+                                </button>
+                                <button type="button" onclick="toggleFormSeccion('form-proveedor-box')" class="boton-panel">
+                                    <i class="fas fa-plus"></i> Nuevo Proveedor
                                 </button>
                             </div>
                         </div>
-                        
+                        <div id="form-proveedor-box" style="display: none;">
+                            <!-- En #materiales-checkboxes agregá Mármol, Melamina y Herrajes -->
+                        </div>                        
 
                         <form id="formulario-proveedor" class="panel-form">
                             <div class="form-row">
@@ -530,7 +552,7 @@
                                     <label for="tipo_material">Tipo de Material:</label>
                                     <div class="form-group">
                                         <label>Tipos de Material (puedes elegir varios):</label>
-                                        <div id="materiales-checkboxes" style="display: flex; gap: 15px; flex-wrap: wrap; padding: 8px 0;">
+                                        <div id="materiales-checkboxes" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding: 8px 0;">
                                             <label><input type="checkbox" value="Madera"> Madera</label>
                                             <label><input type="checkbox" value="Metal"> Metal</label>
                                             <label><input type="checkbox" value="Vidrio"> Vidrio</label>

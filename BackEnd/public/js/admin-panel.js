@@ -277,7 +277,7 @@ document.addEventListener("DOMContentLoaded", () => {
           <h3 class="producto-nombre">${producto.nombre_producto}</h3>
           <p class="producto-descripcion">${producto.descripcion_producto}</p>
           <div class="producto-detalles">
-            <span class="producto-precio">$${Number.parseFloat(producto.precio).toFixed(2)}</span>
+            <span class="producto-precio">$${Number.parseFloat(producto.precio).toLocaleString("es-AR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) }</span>
             <span class="producto-stock ${producto.stock <= 0 ? "sin-stock" : producto.stock <= 10 ? "poco-stock" : "con-stock"}">
               Stock: ${producto.stock}
             </span>
@@ -342,7 +342,7 @@ document.addEventListener("DOMContentLoaded", () => {
               : producto.descripcion_producto || "Sin descripción"
           }
         </td>
-        <td style="color: #e8491d; font-weight: bold;">$${Number.parseFloat(producto.precio).toFixed(2)}</td>
+        <td style="color: #e8491d; font-weight: bold;">$${Number.parseFloat(producto.precio).toLocaleString("es-AR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) }</td>
         <td style="text-align: center;">
           <span style="background: ${producto.stock > 10 ? "#d4edda" : producto.stock > 0 ? "#fff3cd" : "#f8d7da"}; 
                       color: ${producto.stock > 10 ? "#155724" : producto.stock > 0 ? "#856404" : "#721c24"}; 
@@ -1020,6 +1020,7 @@ document.addEventListener("DOMContentLoaded", () => {
       .then(() => {
         alert("✅ Pedido creado exitosamente");
         form.reset();
+        const box = document.getElementById("form-pedido-box"); if (box) box.style.display = "none"
         cargarPedidos();
       })
       .catch((error) => alert("❌ " + error.message))
@@ -1035,6 +1036,7 @@ document.addEventListener("DOMContentLoaded", () => {
       .then((data) => {
         const pedidos = Array.isArray(data) ? data : data.pedidos || [];
         pedidosCache = pedidos;
+        actualizarDashboardResumen();
         const contador = document.querySelector(".dashboard-card:nth-child(3) .count");
         if (contador) contador.textContent = pedidos.length;
 
@@ -1183,13 +1185,19 @@ document.addEventListener("DOMContentLoaded", () => {
       })
   }
 
+  window.toggleFormSeccion = (boxId) => {
+    const box = document.getElementById(boxId);
+    if (!box) return;
+    box.style.display = box.style.display === "none" ? "block" : "none";
+  };
+
   function guardarProveedor(e) {
-    e.preventDefault()
-    const form = e.target
-    const btnSubmit = form.querySelector('button[type="submit"]')
-    const textoOriginal = btnSubmit.innerHTML
-    btnSubmit.disabled = true
-    btnSubmit.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Guardando...'
+    e.preventDefault();
+    const form = e.target;
+    const btnSubmit = form.querySelector('button[type="submit"]');
+    const textoOriginal = btnSubmit.innerHTML;
+    btnSubmit.disabled = true;
+    btnSubmit.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Guardando...';
 
     const materialesMarcados = Array.from(
       document.querySelectorAll("#materiales-checkboxes input:checked")
@@ -1202,8 +1210,14 @@ document.addEventListener("DOMContentLoaded", () => {
       return;
     }
 
+    // Compatibilidad con el ENUM de TiDB ('madera','metal','vidrio','textil','otro')
+    const enumPermitidos = ["madera", "metal", "vidrio", "textil"];
+    const primerLower = materialesMarcados[0].toLowerCase();
+    const tipoEnum = materialesMarcados.length === 1 && enumPermitidos.includes(primerLower) ? primerLower : "otro";
+
     const calificacion = document.getElementById("calificacion_proveedor").value;
     const obs = document.getElementById("notas_proveedor").value.trim();
+    const detalleCompleto = "Materiales: " + materialesMarcados.join(", ") + " | " + calificacion + (obs ? " - " + obs : "");
 
     const proveedorData = {
       nombre_proveedor: document.getElementById("nombre_proveedor").value.trim(),
@@ -1211,8 +1225,8 @@ document.addEventListener("DOMContentLoaded", () => {
       contacto_email: document.getElementById("email_proveedor").value.trim(),
       contacto_telefono: document.getElementById("telefono_proveedor").value.trim(),
       direccion: document.getElementById("direccion_proveedor").value.trim(),
-      tipo_material: materialesMarcados.join(", "),
-      notas: calificacion + (obs ? " - " + obs : ""),
+      tipo_material: tipoEnum,
+      notas: detalleCompleto,
     };
 
     fetch(API_URL + "/proveedores", {
@@ -1221,23 +1235,25 @@ document.addEventListener("DOMContentLoaded", () => {
       body: JSON.stringify(proveedorData),
     })
       .then(async (res) => {
-        const data = await res.json().catch(() => ({}))
-        if (!res.ok) throw new Error(data.error || data.message || "Error al guardar proveedor")
-        return data
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.error || data.message || "Error al guardar proveedor");
+        return data;
       })
       .then(() => {
-        alert("✅ Proveedor agregado exitosamente")
-        form.reset()
-        cargarProveedores()
+        alert("✅ Proveedor agregado exitosamente");
+        form.reset();
+        const box = document.getElementById("form-proveedor-box");
+        if (box) box.style.display = "none";
+        cargarProveedores();
       })
       .catch((error) => {
-        console.error("Error:", error)
-        alert("❌ " + error.message)
+        console.error("Error:", error);
+        alert("❌ " + error.message);
       })
       .finally(() => {
-        btnSubmit.disabled = false
-        btnSubmit.innerHTML = textoOriginal
-      })
+        btnSubmit.disabled = false;
+        btnSubmit.innerHTML = textoOriginal;
+      });
   }
 
   window.eliminarProveedor = (id) => {
