@@ -970,76 +970,42 @@ document.addEventListener("DOMContentLoaded", () => {
   // ========== GESTIÓN DE PEDIDOS ==========
   let pedidosCache = []
 
-  function cargarPedidos() {
-    fetch(API_URL + "/pedidos", { headers: getAuthHeader() })
-      .then((r) => {
-        if (!r.ok) throw new Error("Error al cargar pedidos")
-        return r.json()
-      })
-      .then((data) => {
-        const pedidos = Array.isArray(data) ? data : data.pedidos || []
-        pedidosCache = pedidos
-
-        const contador = document.querySelector(".dashboard-card:nth-child(3) .count")
-        if (contador) contador.textContent = pedidos.length
-
-        actualizarDashboardResumen()
-
-        const tbody = document.querySelector("#lista-pedidos tbody")
-        if (!tbody) return
-        tbody.innerHTML = ""
-
-        if (pedidos.length === 0) {
-          tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;">No hay pedidos registrados</td></tr>'
-          return
-        }
-
-        pedidos.forEach((p) => {
-          const clienteObj = usuariosCache.find((u) => u.id_usuario === p.id_cliente)
-          const nombreCliente = clienteObj ? clienteObj.nombre_usuario : "Cliente #" + p.id_cliente
-          const fechaRaw = p.fecha_entrega || p.fecha_pedido || p.created_at
-          const fecha = fechaRaw ? new Date(fechaRaw).toLocaleDateString("es-AR") : "-"
-          const estado = p.estado_pedido || "pendiente"
-          const total = p.total != null ? "$" + Number.parseFloat(p.total).toFixed(2) : "$0.00"
-
-          const tr = document.createElement("tr")
-          tr.innerHTML =
-            "<td>#" + p.id_pedido + "</td>" +
-            "<td>" + nombreCliente + "</td>" +
-            "<td>" + fecha + "</td>" +
-            '<td><select onchange="cambiarEstadoPedido(' + p.id_pedido + ', this.value)" style="padding:4px; border-radius:4px;">' +
-              '<option value="pendiente"' + (estado === "pendiente" ? " selected" : "") + ">Pendiente</option>" +
-              '<option value="en_proceso"' + (estado === "en_proceso" ? " selected" : "") + ">En Proceso</option>" +
-              '<option value="completado"' + (estado === "completado" ? " selected" : "") + ">Completado</option>" +
-              '<option value="cancelado"' + (estado === "cancelado" ? " selected" : "") + ">Cancelado</option>" +
-            "</select></td>" +
-            "<td>" + total + "</td>" +
-            '<td><button class="btn-icon btn-eliminar" onclick="eliminarPedido(' + p.id_pedido + ')" title="Eliminar"><i class="fas fa-trash"></i></button></td>'
-          tbody.appendChild(tr)
-        })
-      })
-      .catch((error) => {
-        console.error("Error cargando pedidos:", error)
-      })
-  }
-
   function guardarPedido(e) {
-    e.preventDefault()
-    const form = e.target
-    const btnSubmit = form.querySelector('button[type="submit"]')
-    const textoOriginal = btnSubmit.innerHTML
-    btnSubmit.disabled = true
-    btnSubmit.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Guardando...'
+    e.preventDefault();
+    const form = e.target;
+    const btnSubmit = form.querySelector('button[type="submit"]');
+    const textoOriginal = btnSubmit.innerHTML;
+    btnSubmit.disabled = true;
+    btnSubmit.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Guardando...';
+
+    const clienteNombre = document.getElementById("nombre_cliente_pedido").value.trim();
+    const empleados = document.getElementById("empleados_pedido").value.trim();
+    const fechaInicio = document.getElementById("fecha_inicio_pedido").value;
+    const modalidad = document.getElementById("modalidad_pago").value;
+    const detalle = document.getElementById("notas_pedido").value.trim();
+
+    // Empaquetamos los metadatos extra en notas para no romper el esquema SQL
+    const notasCompletas = JSON.stringify({
+      cliente: clienteNombre,
+      empleados: empleados,
+      inicio: fechaInicio,
+      modalidad: modalidad,
+      detalle: detalle,
+    });
+
+    const usuarioEncontrado = usuariosCache.find(
+      (u) => u.nombre_usuario.toLowerCase() === clienteNombre.toLowerCase()
+    );
 
     const pedidoData = {
-      id_cliente: Number.parseInt(document.getElementById("id_cliente").value, 10),
+      id_cliente: usuarioEncontrado ? usuarioEncontrado.id_usuario : null,
       estado_pedido: document.getElementById("estado_pedido").value,
       total: Number.parseFloat(document.getElementById("total_pedido").value),
       metodo_pago: document.getElementById("metodo_pago").value,
       fecha_entrega: document.getElementById("fecha_entrega").value,
       direccion_envio: document.getElementById("direccion_envio").value.trim(),
-      notas: document.getElementById("notas_pedido").value.trim() || "Sin notas",
-    }
+      notas: notasCompletas,
+    };
 
     fetch(API_URL + "/pedidos", {
       method: "POST",
@@ -1047,54 +1013,122 @@ document.addEventListener("DOMContentLoaded", () => {
       body: JSON.stringify(pedidoData),
     })
       .then(async (res) => {
-        const data = await res.json().catch(() => ({}))
-        if (!res.ok) throw new Error(data.error || data.message || "Error al crear pedido")
-        return data
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.error || data.message || "Error al crear pedido");
+        return data;
       })
       .then(() => {
-        alert("✅ Pedido creado exitosamente")
-        form.reset()
-        cargarPedidos()
+        alert("✅ Pedido creado exitosamente");
+        form.reset();
+        cargarPedidos();
       })
-      .catch((error) => {
-        console.error("Error:", error)
-        alert("❌ " + error.message)
-      })
+      .catch((error) => alert("❌ " + error.message))
       .finally(() => {
-        btnSubmit.disabled = false
-        btnSubmit.innerHTML = textoOriginal
-      })
+        btnSubmit.disabled = false;
+        btnSubmit.innerHTML = textoOriginal;
+      });
   }
 
-  window.cambiarEstadoPedido = (id, nuevoEstado) => {
-    const pedidoActual = pedidosCache.find((p) => p.id_pedido === id)
-    if (!pedidoActual) return
+  function cargarPedidos() {
+    fetch(API_URL + "/pedidos", { headers: getAuthHeader() })
+      .then((r) => r.json())
+      .then((data) => {
+        const pedidos = Array.isArray(data) ? data : data.pedidos || [];
+        pedidosCache = pedidos;
+        const contador = document.querySelector(".dashboard-card:nth-child(3) .count");
+        if (contador) contador.textContent = pedidos.length;
 
-    const payload = {
-      id_cliente: pedidoActual.id_cliente,
-      estado_pedido: nuevoEstado,
-      total: pedidoActual.total,
-      metodo_pago: pedidoActual.metodo_pago,
-      notas: pedidoActual.notas,
-      direccion_envio: pedidoActual.direccion_envio,
-      fecha_entrega: pedidoActual.fecha_entrega ? pedidoActual.fecha_entrega.split("T")[0] : null,
+        const tbody = document.querySelector("#lista-pedidos tbody");
+        if (!tbody) return;
+        tbody.innerHTML = "";
+
+        if (pedidos.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;">No hay pedidos registrados</td></tr>';
+          return;
+        }
+
+        pedidos.forEach((p) => {
+          let meta = {};
+          try { meta = JSON.parse(p.notas || "{}"); } catch { meta = { detalle: p.notas }; }
+
+          const cliente = meta.cliente || ("Cliente #" + (p.id_cliente || "S/R"));
+          const empleados = meta.empleados || "-";
+          const fInicio = meta.inicio ? new Date(meta.inicio).toLocaleDateString("es-AR") : "-";
+          const fEntrega = p.fecha_entrega ? new Date(p.fecha_entrega).toLocaleDateString("es-AR") : "-";
+          const pagoInfo = (p.metodo_pago || "-") + (meta.modalidad ? " (" + meta.modalidad + ")" : "");
+          const estado = p.estado_pedido || "pendiente";
+          const total = "$" + Number.parseFloat(p.total || 0).toFixed(2);
+
+          const tr = document.createElement("tr");
+          tr.innerHTML =
+            "<td>#" + p.id_pedido + "</td>" +
+            "<td><strong>" + cliente + "</strong><br><small>" + (meta.detalle || "") + "</small></td>" +
+            "<td>" + empleados + "</td>" +
+            "<td>Inicio: " + fInicio + "<br>Entrega: " + fEntrega + "</td>" +
+            "<td>" + pagoInfo + "</td>" +
+            '<td><select onchange="cambiarEstadoPedido(' + p.id_pedido + ', this.value, this)" style="padding:4px; border-radius:4px;">' +
+              '<option value="pendiente"' + (estado === "pendiente" ? " selected" : "") + ">Pendiente</option>" +
+              '<option value="en_proceso"' + (estado === "en_proceso" ? " selected" : "") + ">En Proceso</option>" +
+              '<option value="completado"' + (estado === "completado" ? " selected" : "") + ">Completado</option>" +
+              '<option value="cancelado"' + (estado === "cancelado" ? " selected" : "") + ">Cancelado</option>" +
+            "</select></td>" +
+            "<td>" + total + "</td>" +
+            '<td><button class="btn-icon btn-eliminar" onclick="eliminarPedido(' + p.id_pedido + ')" title="Eliminar"><i class="fas fa-trash"></i></button></td>';
+          tbody.appendChild(tr);
+        });
+      })
+      .catch((err) => console.error("Error pedidos:", err));
+  }
+
+  window.cambiarEstadoPedido = (id, nuevoEstado, selectEl) => {
+    const pedidoActual = pedidosCache.find((p) => p.id_pedido === id);
+    if (!pedidoActual) return;
+
+    let notasActualizadas = pedidoActual.notas || "";
+
+    // Validar si se marca completado antes de la fecha prevista
+    if (nuevoEstado === "completado" && pedidoActual.fecha_entrega) {
+      const hoy = new Date().toISOString().split("T")[0];
+      const entregaPrevista = pedidoActual.fecha_entrega.split("T")[0];
+      if (hoy < entregaPrevista) {
+        const anticipado = confirm(
+          "⚠️ La fecha de entrega prevista es el " + entregaPrevista + ". ¿Confirmas que el trabajo se entregó ANTES de la fecha prevista?"
+        );
+        if (!anticipado) {
+          selectEl.value = pedidoActual.estado_pedido;
+          return;
+        }
+        try {
+          const meta = JSON.parse(notasActualizadas || "{}");
+          meta.detalle = (meta.detalle || "") + " [Entregado antes de fecha prevista]";
+          notasActualizadas = JSON.stringify(meta);
+        } catch {}
+      }
     }
 
     fetch(API_URL + "/pedidos/" + id, {
       method: "PUT",
       headers: getAuthHeader(),
-      body: JSON.stringify(payload),
+      body: JSON.stringify({
+        id_cliente: pedidoActual.id_cliente,
+        estado_pedido: nuevoEstado,
+        total: pedidoActual.total,
+        metodo_pago: pedidoActual.metodo_pago,
+        notas: notasActualizadas,
+        direccion_envio: pedidoActual.direccion_envio,
+        fecha_entrega: pedidoActual.fecha_entrega ? pedidoActual.fecha_entrega.split("T")[0] : null,
+      }),
     })
       .then((res) => {
-        if (!res.ok) throw new Error("Error al actualizar estado")
-        alert("✅ Estado del pedido #" + id + " actualizado")
-        cargarPedidos()
+        if (!res.ok) throw new Error("Error al actualizar estado");
+        alert("✅ Estado del pedido #" + id + " actualizado");
+        cargarPedidos();
       })
       .catch((error) => {
-        alert("❌ " + error.message)
-        cargarPedidos()
-      })
-  }
+        alert("❌ " + error.message);
+        cargarPedidos();
+      });
+  };
 
   window.eliminarPedido = (id) => {
     if (!confirm("¿Estás seguro de eliminar este pedido?")) return
@@ -1140,6 +1174,7 @@ document.addEventListener("DOMContentLoaded", () => {
             "<td>" + (prov.contacto_telefono || "-") + "</td>" +
             '<td style="text-transform: capitalize;">' + (prov.tipo_material || "-") + "</td>" +
             '<td><button class="btn-icon btn-eliminar" onclick="eliminarProveedor(' + prov.id_proveedor + ')" title="Eliminar"><i class="fas fa-trash"></i></button></td>'
+            '<td style="text-transform: capitalize;"><strong>' + (prov.tipo_material || "-") + '</strong><br><small style="color:#555;">' + (prov.notas || "") + "</small></td>" +
           tbody.appendChild(tr)
         })
       })
@@ -1156,15 +1191,29 @@ document.addEventListener("DOMContentLoaded", () => {
     btnSubmit.disabled = true
     btnSubmit.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Guardando...'
 
+    const materialesMarcados = Array.from(
+      document.querySelectorAll("#materiales-checkboxes input:checked")
+    ).map((cb) => cb.value);
+
+    if (materialesMarcados.length === 0) {
+      alert("Selecciona al menos un tipo de material");
+      btnSubmit.disabled = false;
+      btnSubmit.innerHTML = textoOriginal;
+      return;
+    }
+
+    const calificacion = document.getElementById("calificacion_proveedor").value;
+    const obs = document.getElementById("notas_proveedor").value.trim();
+
     const proveedorData = {
       nombre_proveedor: document.getElementById("nombre_proveedor").value.trim(),
       contacto_nombre: document.getElementById("contacto_nombre").value.trim(),
       contacto_email: document.getElementById("email_proveedor").value.trim(),
       contacto_telefono: document.getElementById("telefono_proveedor").value.trim(),
       direccion: document.getElementById("direccion_proveedor").value.trim(),
-      tipo_material: document.getElementById("tipo_material").value,
-      notas: "Proveedor registrado desde panel admin",
-    }
+      tipo_material: materialesMarcados.join(", "),
+      notas: calificacion + (obs ? " - " + obs : ""),
+    };
 
     fetch(API_URL + "/proveedores", {
       method: "POST",

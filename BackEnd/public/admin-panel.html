@@ -395,10 +395,49 @@
                         <form id="formulario-pedido" class="panel-form">
                             <div class="form-row">
                                 <div class="form-group">
-                                    <label for="id_cliente">Cliente:</label>
-                                    <select id="id_cliente" name="id_cliente" required>
-                                        <option value="">Cargando clientes...</option>
+                                    <label for="nombre_cliente_pedido">Nombre del Cliente (o elegir registrado):</label>
+                                    <input type="text" id="nombre_cliente_pedido" list="lista-clientes-sugeridos" placeholder="Escribe cualquier nombre..." required>
+                                    <datalist id="lista-clientes-sugeridos"></datalist>
+                                </div>
+                                <div class="form-group">
+                                    <label for="empleados_pedido">Empleado(s) a cargo:</label>
+                                    <input type="text" id="empleados_pedido" placeholder="Ej: Carlos, Martín" required>
+                                </div>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="fecha_inicio_pedido">Fecha de Inicio:</label>
+                                    <input type="date" id="fecha_inicio_pedido" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="fecha_entrega">Fecha de Entrega Estimada:</label>
+                                    <input type="date" id="fecha_entrega" name="fecha_entrega" required>
+                                </div>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="metodo_pago">Método de Pago:</label>
+                                    <select id="metodo_pago" name="metodo_pago" required>
+                                        <option value="Mercado Pago">Mercado Pago</option>
+                                        <option value="Transferencia">Transferencia</option>
+                                        <option value="Efectivo">Efectivo</option>
+                                        <option value="Tarjeta">Tarjeta</option>
                                     </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="modalidad_pago">Modalidad de Pago:</label>
+                                    <select id="modalidad_pago" required>
+                                        <option value="Seña (50%) + Saldo">Dejó seña (50%)</option>
+                                        <option value="En cuotas">En cuotas</option>
+                                        <option value="Pago total al finalizar">Pago total al finalizar</option>
+                                        <option value="Pago total adelantado">Pago total adelantado</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="total_pedido">Total ($):</label>
+                                    <input type="number" id="total_pedido" name="total" step="0.01" min="0" required>
                                 </div>
                                 <div class="form-group">
                                     <label for="estado_pedido">Estado:</label>
@@ -412,34 +451,17 @@
                             </div>
                             <div class="form-row">
                                 <div class="form-group">
-                                    <label for="total_pedido">Total ($):</label>
-                                    <input type="number" id="total_pedido" name="total" step="0.01" min="0" placeholder="Ej: 45000" required>
-                                </div>
-                                <div class="form-group">
-                                    <label for="metodo_pago">Método de Pago:</label>
-                                    <select id="metodo_pago" name="metodo_pago" required>
-                                        <option value="Transferencia">Transferencia</option>
-                                        <option value="Efectivo">Efectivo</option>
-                                        <option value="Tarjeta">Tarjeta</option>
-                                    </select>
-                                </div>
-                            </div>
-                            <div class="form-row">
-                                <div class="form-group">
-                                    <label for="fecha_entrega">Fecha de Entrega Estimada:</label>
-                                    <input type="date" id="fecha_entrega" name="fecha_entrega" required>
-                                </div>
-                                <div class="form-group">
                                     <label for="direccion_envio">Dirección de Envío:</label>
-                                    <input type="text" id="direccion_envio" name="direccion_envio" placeholder="Calle, número, localidad" required>
+                                    <input type="text" id="direccion_envio" name="direccion_envio" required>
                                 </div>
-                            </div>
-                            <div class="form-group">
-                                <label for="notas_pedido">Notas / Detalle del Pedido:</label>
-                                <input type="text" id="notas_pedido" name="notas" placeholder="Ej: Mesa ratona roble 120x60">
+                                <div class="form-group">
+                                    <label for="notas_pedido">Detalle del trabajo:</label>
+                                    <input type="text" id="notas_pedido" placeholder="Ej: Mesa roble 160x80">
+                                </div>
                             </div>
                             <button type="submit" class="boton-panel">Crear Pedido</button>
                         </form>
+                        
 
                         <div class="panel-table-container">
                             <h3>Pedidos Registrados</h3>
@@ -449,12 +471,15 @@
                                         <tr>
                                             <th>ID</th>
                                             <th>Cliente</th>
-                                            <th>Fecha</th>
+                                            <th>Empleados</th>
+                                            <th>Inicio / Entrega</th>
+                                            <th>Pago y Modalidad</th>
                                             <th>Estado</th>
                                             <th>Total</th>
                                             <th>Acciones</th>
                                         </tr>
                                     </thead>
+                                    
                                     <tbody>
                                         <!-- Los datos se cargarán dinámicamente -->
                                     </tbody>
@@ -503,14 +528,32 @@
                                 </div>
                                 <div class="form-group">
                                     <label for="tipo_material">Tipo de Material:</label>
-                                    <select id="tipo_material" name="tipo_material" required>
-                                        <option value="">Seleccionar tipo</option>
-                                        <option value="madera">Madera</option>
-                                        <option value="metal">Metal</option>
-                                        <option value="vidrio">Vidrio</option>
-                                        <option value="textil">Textil</option>
-                                        <option value="otro">Otro</option>
-                                    </select>
+                                    <div class="form-group">
+                                        <label>Tipos de Material (puedes elegir varios):</label>
+                                        <div id="materiales-checkboxes" style="display: flex; gap: 15px; flex-wrap: wrap; padding: 8px 0;">
+                                            <label><input type="checkbox" value="Madera"> Madera</label>
+                                            <label><input type="checkbox" value="Metal"> Metal</label>
+                                            <label><input type="checkbox" value="Vidrio"> Vidrio</label>
+                                            <label><input type="checkbox" value="Textil"> Textil</label>
+                                            <label><input type="checkbox" value="Herrajes"> Herrajes</label>
+                                            <label><input type="checkbox" value="Pinturas/Lacas"> Pinturas/Lacas</label>
+                                        </div>
+                                    </div>
+                                    <div class="form-row">
+                                        <div class="form-group">
+                                            <label for="calificacion_proveedor">Calificación:</label>
+                                            <select id="calificacion_proveedor">
+                                                <option value="⭐⭐⭐⭐⭐ Excelente">⭐⭐⭐⭐⭐ Excelente</option>
+                                                <option value="⭐⭐⭐⭐ Muy Bueno">⭐⭐⭐⭐ Muy Bueno</option>
+                                                <option value="⭐⭐⭐ Bueno">⭐⭐⭐ Bueno</option>
+                                                <option value="⭐⭐ Regular">⭐⭐ Regular</option>
+                                            </select>
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="notas_proveedor">Observaciones (precios, calidad, demoras):</label>
+                                            <input type="text" id="notas_proveedor" placeholder="Ej: Muy económico en placas MDF, entrega rápida">
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
                             <button type="submit" class="boton-panel">Agregar Proveedor</button>
