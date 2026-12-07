@@ -64,7 +64,9 @@ function redirectBasedOnRole(rol) {
       window.location.href = "empleado-panel.html" // Redirigir al nuevo panel de empleados
     } else {
       // Si el rol no es reconocido, redirigir a la página principal
-      window.location.href = "index.html"
+      localStorage.removeItem("token");
+      localStorage.removeItem("usuario");
+      window.location.href = "mi-cuenta.html";
     }
   } catch (error) {
     console.error("Error al redirigir:", error)
@@ -159,15 +161,8 @@ document.addEventListener("DOMContentLoaded", () => {
   const codigoContainer = document.getElementById("codigo-autorizacion-container")
 
   // Mostrar/ocultar campo de código de autorización según el rol seleccionado
-  if (selectRol) {
-    selectRol.addEventListener("change", function () {
-      const rolSeleccionado = this.value
-      if (rolSeleccionado === "admin" || rolSeleccionado === "empleado") {
-        codigoContainer.style.display = "block"
-      } else {
-        codigoContainer.style.display = "none"
-      }
-    })
+  if (codigoContainer) {
+    codigoContainer.style.display = "block";
   }
 
   // URL base de la API

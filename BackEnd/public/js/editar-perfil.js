@@ -2,7 +2,7 @@ document.addEventListener("DOMContentLoaded", () => {
   // Obtener referencias a elementos del DOM
   const API_URL    = (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1" ? "http://localhost:3001/api" : "/api");   // ajusta puerto si lo necesitas
   const token      = localStorage.getItem("token");
-  const usuario    = JSON.parse(localStorage.getItem("usuario") || "{}");
+  let usuario    = JSON.parse(localStorage.getItem("usuario") || "{}");
   const form       = document.getElementById("form-editar-perfil");
   const fotoInput  = document.getElementById("foto_perfil");
   const avatarImg  = document.getElementById("foto-perfil");
@@ -35,7 +35,8 @@ document.addEventListener("DOMContentLoaded", () => {
       form.email_usuario.value  = u.email_usuario;
 
       if (u.foto_perfil) {
-        avatarImg.src = u.foto_perfil.startsWith("http") ? u.foto_perfil : `${API_URL.replace("/api", "")}/uploads/${u.foto_perfil}`;
+        avatarImg.src = u.foto_perfil || "./images/logo sin fondo.png";
+        avatarImg.onerror = () => { avatarImg.src = "./images/logo sin fondo.png"; };
       }
 
       // Si es cliente, carga sus datos específicos
@@ -94,6 +95,7 @@ document.addEventListener("DOMContentLoaded", () => {
         foto_perfil:    data.foto_perfil || usuario.foto_perfil
       };
       localStorage.setItem("usuario", JSON.stringify(nuevo));
+      usuario = nuevo;
 
       mostrarMensaje("Perfil actualizado","success");
       nombreTxt.textContent = nuevo.nombre_usuario;

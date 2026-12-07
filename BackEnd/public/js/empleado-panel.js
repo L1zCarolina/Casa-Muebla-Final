@@ -20,7 +20,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // Verificar si el usuario está autenticado
   const token = localStorage.getItem("token")
-  const usuario = JSON.parse(localStorage.getItem("usuario") || "{}")
+  let usuario = JSON.parse(localStorage.getItem("usuario") || "{}")
 
   if (!token || usuario.rol !== "empleado") {
     // Redireccionar a la página de inicio de sesión si no hay token o no es empleado
@@ -37,9 +37,9 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   // Verificar que el token sigue siendo válido
-  fetch(`${API_URL}/auth/protected`, {
-    headers: getAuthHeader(),
-  })
+  fetch(`${API_URL}/auth/me`, {
+  headers: getAuthHeader(),
+})
     .then((response) => {
       if (!response.ok) {
         throw new Error("Token inválido")
@@ -70,6 +70,11 @@ document.addEventListener("DOMContentLoaded", () => {
     if (emailEmpleadoElement && usuario.email_usuario) {
       emailEmpleadoElement.textContent = usuario.email_usuario
     }
+
+    const inputEditarNombre = document.getElementById("editar-nombre");
+    const inputEditarEmail = document.getElementById("editar-email");
+    if (inputEditarNombre && usuario.nombre_usuario) inputEditarNombre.value = usuario.nombre_usuario;
+    if (inputEditarEmail && usuario.email_usuario) inputEditarEmail.value = usuario.email_usuario;
 
     if (rolEmpleadoElement) {
       rolEmpleadoElement.textContent = `Rol: ${usuario.rol.charAt(0).toUpperCase() + usuario.rol.slice(1)}`
@@ -291,25 +296,19 @@ document.addEventListener("DOMContentLoaded", () => {
         tr.appendChild(td)
       })
 
-      // Crear celda para acciones
-      const tdAcciones = document.createElement("td")
-      tdAcciones.className = "acciones"
-
-      const btnEditar = document.createElement("button")
-      btnEditar.className = "btn-accion btn-editar"
-      btnEditar.innerHTML = '<i class="fas fa-edit"></i>'
-      btnEditar.title = "Editar"
-      btnEditar.addEventListener("click", () => {
-        editarProducto(producto)
-      })
-
-      const btnEliminar = document.createElement("button")
-      btnEliminar.className = "btn-accion btn-eliminar"
-      btnEliminar.innerHTML = '<i class="fas fa-trash-alt"></i>'
-      btnEliminar.title = "Eliminar"
-      btnEliminar.addEventListener("click", () => {
-        eliminarProducto(producto.id)
-      })
+      const idProd = producto.id_producto || producto.id;
+      const fila = [
+        idProd,
+        producto.nombre_producto || producto.nombre || "",
+        producto.descripcion_producto || producto.descripcion || "",
+        `$${Number.parseFloat(producto.precio || 0).toFixed(2)}`,
+        producto.stock ?? 0,
+      ];
+      fila.forEach((valor) => {
+        const td = document.createElement("td");
+        td.textContent = valor;
+        tr.appendChild(td);
+      });
 
       tdAcciones.appendChild(btnEditar)
       tdAcciones.appendChild(btnEliminar)
@@ -328,44 +327,23 @@ document.addEventListener("DOMContentLoaded", () => {
     tbody.innerHTML = ""
 
     pedidos.forEach((pedido) => {
-      const tr = document.createElement("tr")
-
-      // Crear celdas para cada campo
-      const campos = ["id", "cliente", "fecha", "estado", "total"]
-      campos.forEach((campo) => {
-        const td = document.createElement("td")
-        if (campo === "fecha") {
-          td.textContent = new Date(pedido[campo]).toLocaleDateString()
-        } else if (campo === "total") {
-          td.textContent = `$${Number.parseFloat(pedido[campo]).toFixed(2)}`
-        } else if (campo === "estado") {
-          td.textContent = pedido[campo].replace("_", " ")
-          td.className = pedido[campo]
-        } else {
-          td.textContent = pedido[campo] !== undefined ? pedido[campo] : ""
-        }
-        tr.appendChild(td)
-      })
-
-      // Crear celda para acciones
-      const tdAcciones = document.createElement("td")
-      tdAcciones.className = "acciones"
-
-      const btnVer = document.createElement("button")
-      btnVer.className = "btn-accion btn-ver"
-      btnVer.innerHTML = '<i class="fas fa-eye"></i>'
-      btnVer.title = "Ver detalles"
-      btnVer.addEventListener("click", () => {
-        verDetallesPedido(pedido.id)
-      })
-
-      const btnActualizar = document.createElement("button")
-      btnActualizar.className = "btn-accion btn-actualizar"
-      btnActualizar.innerHTML = '<i class="fas fa-sync-alt"></i>'
-      btnActualizar.title = "Actualizar estado"
-      btnActualizar.addEventListener("click", () => {
-        actualizarEstadoPedido(pedido)
-      })
+      let infoNotas = {};
+      try {
+        infoNotas = typeof pedido.notas === "string" ? JSON.parse(pedido.notas) : (pedido.notas || {});
+      } catch (e) {}
+      
+      const idPed = pedido.id_pedido || pedido.id;
+      const estadoPed = pedido.estado_pedido || pedido.estado || "pendiente";
+      const clientePed = infoNotas.cliente || pedido.cliente || `Cliente #${pedido.id_cliente || ""}`;
+      const fechaPed = pedido.fecha_entrega ? new Date(pedido.fecha_entrega).toLocaleDateString() : "Sin fecha";
+      
+      [idPed, clientePed, fechaPed, estadoPed.replace("_", " "), `$${Number.parseFloat(pedido.total || 0).toFixed(2)}`]
+        .forEach((val, idx) => {
+          const td = document.createElement("td");
+          td.textContent = val;
+          if (idx === 3) td.className = estadoPed;
+          tr.appendChild(td);
+        });
 
       tdAcciones.appendChild(btnVer)
       tdAcciones.appendChild(btnActualizar)
@@ -480,21 +458,16 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // Función para actualizar el estado de un pedido
   function actualizarEstadoPedido(pedido) {
-    const nuevoEstado = prompt(
-      "Seleccione el nuevo estado (pendiente, en_proceso, completado, cancelado):",
-      pedido.estado,
-    )
+    const idPed = pedido.id_pedido || pedido.id;
+    const nuevoEstado = prompt("Seleccione el nuevo estado (pendiente, en_proceso, completado, cancelado):", pedido.estado_pedido || pedido.estado);
+    if (!nuevoEstado) return;
 
-    if (!nuevoEstado) return
-
-    fetch(`${API_URL}/pedidos/${pedido.id}`, {
+    fetch(`${API_URL}/pedidos/${idPed}`, {
       method: "PUT",
       headers: getAuthHeader(),
-      body: JSON.stringify({
-        estado: nuevoEstado,
-      }),
+      body: JSON.stringify({ estado_pedido: nuevoEstado }),
     })
-      .then((response) => {
+          .then((response) => {
         if (!response.ok) throw new Error("Error al actualizar el estado del pedido")
         return response.json()
       })
@@ -618,6 +591,7 @@ document.addEventListener("DOMContentLoaded", () => {
               email_usuario: datosUsuario.email_usuario,
             }
             localStorage.setItem("usuario", JSON.stringify(usuarioActualizado))
+            usuario = usuarioActualizado //Si el empleado edita su nombre y luego cambia su foto sin recargar la página, no se pisa el nombre nuevo
 
             // Actualizar información en la página
             if (nombreUsuarioElement) nombreUsuarioElement.textContent = datosUsuario.nombre_usuario
@@ -702,7 +676,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
               // Actualizar foto en la página
               if (fotoPerfil && data.foto_perfil) {
-                fotoPerfil.src = data.foto_perfil.startsWith("http") ? data.foto_perfil : `/uploads/${data.foto_perfil}`;
+                fotoPerfil.src = data.foto_perfil
               }
             })
             .catch((error) => {
