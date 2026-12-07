@@ -9,7 +9,6 @@ document.addEventListener("DOMContentLoaded", () => {
   const nombreTxt  = document.getElementById("nombre-usuario");
   const emailTxt   = document.getElementById("email-usuario");
   const rolTxt     = document.getElementById("rol-usuario");
-  const camposCli  = document.getElementById("campos-cliente");
   const mensaje    = document.getElementById("mensaje-estado");
 
   if (!token || !usuario.id_usuario) {
@@ -37,19 +36,6 @@ document.addEventListener("DOMContentLoaded", () => {
       if (u.foto_perfil) {
         avatarImg.src = u.foto_perfil || "./images/logo sin fondo.png";
         avatarImg.onerror = () => { avatarImg.src = "./images/logo sin fondo.png"; };
-      }
-
-      // Si es cliente, carga sus datos específicos
-      if (u.rol === "cliente") {
-        camposCli.style.display = "block";
-        const res2 = await fetch(`${API_URL}/clientes?usuario_id=${u.id_usuario}`, { headers: headersAuth });
-        if (res2.ok) {
-          const [cli] = await res2.json();
-          if (cli) {
-            form.telefono.value   = cli.telefono_cliente || "";
-            form.direccion.value  = cli.direccion_cliente || "";
-          }
-        }
       }
     } catch (err) {
       console.error(err);

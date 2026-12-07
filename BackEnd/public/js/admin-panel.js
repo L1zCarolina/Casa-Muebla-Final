@@ -1061,11 +1061,18 @@ document.addEventListener("DOMContentLoaded", () => {
           const estado = p.estado_pedido || "pendiente";
           const total = "$" + Number.parseFloat(p.total || 0).toFixed(2);
 
-          const tr = document.createElement("tr");
-          tr.innerHTML =
-            "<td>#" + p.id_pedido + "</td>" +
-            "<td><strong>" + cliente + "</strong><br><small>" + (meta.detalle || "") + "</small></td>" +
-            "<td>" + empleados + "</td>" +
+          const badgeAvance = meta.avance
+          ? `<br><span style="color:#1b5e20;font-size:12px;">🔨 Avance: ${meta.avance}</span>`
+          : "";
+        const badgeMaterial = meta.material_faltante
+          ? `<br><span style="background:#ffebee;color:#c62828;padding:2px 6px;border-radius:4px;font-size:12px;font-weight:bold;">⚠️ FALTA MATERIAL: ${meta.material_faltante}</span>`
+          : "";
+    
+        tr.innerHTML =
+          "<td>#" + p.id_pedido + "</td>" +
+          "<td><strong>" + cliente + "</strong><br><small>" + (meta.detalle || "") + "</small>" + badgeAvance + badgeMaterial + "</td>" +
+          "<td>" + empleados + "</td>" +
+    
             "<td>Inicio: " + fInicio + "<br>Entrega: " + fEntrega + "</td>" +
             "<td>" + pagoInfo + "</td>" +
             '<td><select onchange="cambiarEstadoPedido(' + p.id_pedido + ', this.value, this)" style="padding:4px; border-radius:4px;">' +
