@@ -754,4 +754,4 @@ function cargarTablaPedidos(pedidos) {
       })
     }
   }
-});
+
