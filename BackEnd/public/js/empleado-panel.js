@@ -135,95 +135,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
     // Configurar cambio de foto de perfil
     configurarCambioFotoPerfil();
-
-    // Funcion para cargar yabla de pedidos
-    function cargarTablaPedidos(pedidos) {
-  const tablaPedidos = document.getElementById("lista-pedidos");
-  if (!tablaPedidos) return;
-  const tbody = tablaPedidos.querySelector("tbody");
-  if (!tbody) return;
-  tbody.innerHTML = "";
-
-  const lista = Array.isArray(pedidos) ? pedidos : (pedidos.pedidos || []);
-  if (lista.length === 0) {
-    tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;">No hay pedidos registrados</td></tr>';
-    return;
-  }
-
-  lista.forEach((pedido) => {
-    let meta = {};
-    try { meta = typeof pedido.notas === "string" ? JSON.parse(pedido.notas) : (pedido.notas || {}); } catch (e) {}
-
-    const idPed = pedido.id_pedido || pedido.id;
-    const estadoPed = pedido.estado_pedido || "pendiente";
-    const clientePed = meta.cliente || `Cliente #${pedido.id_cliente || "S/R"}`;
-    const fechaPed = pedido.fecha_entrega ? new Date(pedido.fecha_entrega).toLocaleDateString("es-AR") : "Sin fecha";
-    const extraInfo = `${meta.detalle || ""} ${meta.avance ? `| Avance: ${meta.avance}` : ""} ${meta.material_faltante ? `| ⚠️ Falta: ${meta.material_faltante}` : ""}`;
-
-    const tr = document.createElement("tr");
-    tr.innerHTML = `
-      <td>#${idPed}</td>
-      <td><strong>${clientePed}</strong><br><small>${extraInfo}</small></td>
-      <td>${fechaPed}</td>
-      <td><span class="${estadoPed}">${estadoPed.replace("_", " ")}</span></td>
-      <td>$${Number.parseFloat(pedido.total || 0).toFixed(2)}</td>
-      <td class="acciones"></td>
-    `;
-
-    const tdAcciones = tr.querySelector(".acciones");
-
-    const btnAvance = document.createElement("button");
-    btnAvance.className = "btn-editar";
-    btnAvance.title = "Reportar avance o material faltante";
-    btnAvance.innerHTML = '<i class="fas fa-tools"></i>';
-    btnAvance.addEventListener("click", () => actualizarEstadoPedido(pedido));
-
-    tdAcciones.appendChild(btnAvance);
-    tbody.appendChild(tr);
-  });
-}
-
-    const btnNuevoPedEmp = document.getElementById("btn-nuevo-pedido-emp");
-    if (btnNuevoPedEmp) {
-      btnNuevoPedEmp.addEventListener("click", () => {
-        const cliente = prompt("Nombre del cliente:");
-        if (!cliente) return;
-        const detalle = prompt("Detalle del mueble o trabajo:");
-        if (!detalle) return;
-        const total = prompt("Presupuesto estimado ($):", "0");
-
-        const notasObj = {
-          cliente: cliente.trim(),
-          empleados: usuario.nombre_usuario || "Empleado",
-          inicio: new Date().toISOString().split("T")[0],
-          modalidad: "A confirmar",
-          detalle: detalle.trim(),
-          avance: "Cargado por empleado - Pendiente de aprobación",
-        };
-
-        fetch(`${API_URL}/pedidos`, {
-          method: "POST",
-          headers: getAuthHeader(),
-          body: JSON.stringify({
-            id_cliente: usuario.id_usuario || null,
-            estado_pedido: "pendiente",
-            total: Number.parseFloat(total || 0),
-            metodo_pago: "A definir",
-            direccion_envio: "Taller / A confirmar",
-            fecha_entrega: null,
-            notas: JSON.stringify(notasObj),
-          }),
-        })
-          .then((r) => r.json())
-          .then(() => {
-            alert("✅ Pedido enviado al Panel del Admin para aprobación");
-            cargarPedidos();
-          })
-          .catch(() => alert("❌ No se pudo enviar el pedido"));
-      });
-    }
-  }
-
   // Función para cargar datos desde la API
   function cargarDatosAPI() {
     // Cargar datos de productos
@@ -444,6 +355,53 @@ if (btnNuevoPedEmp) {
         cargarPedidos();
       })
       .catch(() => alert("❌ No se pudo enviar el pedido"));
+  });
+}
+
+// Funcion para cargar tabla de pedidos
+function cargarTablaPedidos(pedidos) {
+  const tablaPedidos = document.getElementById("lista-pedidos");
+  if (!tablaPedidos) return;
+  const tbody = tablaPedidos.querySelector("tbody");
+  if (!tbody) return;
+  tbody.innerHTML = "";
+
+  const lista = Array.isArray(pedidos) ? pedidos : (pedidos.pedidos || []);
+  if (lista.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;">No hay pedidos registrados</td></tr>';
+    return;
+  }
+
+  lista.forEach((pedido) => {
+    let meta = {};
+    try { meta = typeof pedido.notas === "string" ? JSON.parse(pedido.notas) : (pedido.notas || {}); } catch (e) {}
+
+    const idPed = pedido.id_pedido || pedido.id;
+    const estadoPed = pedido.estado_pedido || "pendiente";
+    const clientePed = meta.cliente || `Cliente #${pedido.id_cliente || "S/R"}`;
+    const fechaPed = pedido.fecha_entrega ? new Date(pedido.fecha_entrega).toLocaleDateString("es-AR") : "Sin fecha";
+    const extraInfo = `${meta.detalle || ""} ${meta.avance ? `| Avance: ${meta.avance}` : ""} ${meta.material_faltante ? `| ⚠️ Falta: ${meta.material_faltante}` : ""}`;
+
+    const tr = document.createElement("tr");
+    tr.innerHTML = `
+      <td>#${idPed}</td>
+      <td><strong>${clientePed}</strong><br><small>${extraInfo}</small></td>
+      <td>${fechaPed}</td>
+      <td><span class="${estadoPed}">${estadoPed.replace("_", " ")}</span></td>
+      <td>$${Number.parseFloat(pedido.total || 0).toFixed(2)}</td>
+      <td class="acciones"></td>
+    `;
+
+    const tdAcciones = tr.querySelector(".acciones");
+
+    const btnAvance = document.createElement("button");
+    btnAvance.className = "btn-editar";
+    btnAvance.title = "Reportar avance o material faltante";
+    btnAvance.innerHTML = '<i class="fas fa-tools"></i>';
+    btnAvance.addEventListener("click", () => actualizarEstadoPedido(pedido));
+
+    tdAcciones.appendChild(btnAvance);
+    tbody.appendChild(tr);
   });
 }
 

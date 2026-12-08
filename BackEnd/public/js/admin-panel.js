@@ -380,6 +380,10 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     const formData = new FormData(formularioProducto)
+      if (!formData.get("categoria") && formData.get("id_categoria")) {
+      formData.append("categoria", formData.get("id_categoria"));
+      }
+      if (!formData.has("destacado")) formData.append("destacado", "0");
     const submitBtn = btnGuardarProducto
 
     enviandoFormulario = true
@@ -1429,8 +1433,151 @@ document.addEventListener("DOMContentLoaded", () => {
 
     // Restaurar sección y vista al final
     restaurarSeccionActiva()
+    configurarPerfilAdmin()
+  }
+  
+function configurarPerfilAdmin() {
+  const token = localStorage.getItem("token");
+  let u = JSON.parse(localStorage.getItem("usuario") || "{}");
+
+  // 1. Mostrar datos actuales
+  const nombreEl = document.getElementById("nombre-admin");
+  const emailEl = document.getElementById("email-admin");
+  const rolEl = document.getElementById("rol-admin");
+  const fotoEl = document.getElementById("foto-perfil");
+  const inNombre = document.getElementById("editar-nombre");
+  const inEmail = document.getElementById("editar-email");
+
+  if (nombreEl) nombreEl.textContent = u.nombre_usuario || "Administrador";
+  if (emailEl) emailEl.textContent = u.email_usuario || "";
+  if (rolEl) rolEl.textContent = `Rol: ${u.rol || "admin"}`;
+  if (inNombre) inNombre.value = u.nombre_usuario || "";
+  if (inEmail) inEmail.value = u.email_usuario || "";
+  if (fotoEl) {
+    fotoEl.src = u.foto_perfil || "./images/logo sin fondo.png";
+    fotoEl.onerror = function () { this.src = "./images/logo sin fondo.png"; };
   }
 
+  // 2. Cambiar foto de perfil (Cloudinary)
+  const inputFoto = document.getElementById("nueva-foto");
+  if (inputFoto) {
+    inputFoto.addEventListener("change", () => {
+      if (!inputFoto.files || !inputFoto.files[0]) return;
+      const fd = new FormData();
+      fd.append("foto_perfil", inputFoto.files[0]);
+
+      fetch(`${API_URL}/usuarios/${u.id_usuario}`, {
+        method: "PATCH",
+        headers: { Authorization: `Bearer ${token}` },
+        body: fd,
+      })
+        .then((r) => r.json())
+        .then((data) => {
+          if (data.foto_perfil) {
+            u = { ...u, foto_perfil: data.foto_perfil };
+            localStorage.setItem("usuario", JSON.stringify(u));
+            if (fotoEl) fotoEl.src = data.foto_perfil;
+            const headerAv = document.getElementById("header-avatar");
+            if (headerAv) headerAv.src = data.foto_perfil;
+            alert("✅ Foto de perfil actualizada");
+          }
+        })
+        .catch(() => alert("❌ Error al subir la foto"));
+    });
+  }
+
+  // 3. Editar nombre / email
+  const formEditar = document.getElementById("form-editar-perfil");
+  if (formEditar) {
+    formEditar.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const nombre_usuario = inNombre.value.trim();
+      const email_usuario = inEmail.value.trim();
+
+      fetch(`${API_URL}/usuarios/${u.id_usuario}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ nombre_usuario, email_usuario }),
+      })
+        .then((r) => r.json())
+        .then(() => {
+          u = { ...u, nombre_usuario, email_usuario };
+          localStorage.setItem("usuario", JSON.stringify(u));
+          if (nombreEl) nombreEl.textContent = nombre_usuario;
+          if (emailEl) emailEl.textContent = email_usuario;
+          const headerNom = document.getElementById("nombre-usuario");
+          if (headerNom) headerNom.textContent = nombre_usuario.split(" ")[0];
+          alert("✅ Datos actualizados correctamente");
+        })
+        .catch(() => alert("❌ Error al actualizar datos"));
+    });
+  }
+
+  // 4. Cambiar contraseña
+  const formPass = document.getElementById("form-cambiar-password");
+  if (formPass) {
+    formPass.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const password_actual = document.getElementById("password-actual").value;
+      const password_nueva = document.getElementById("password-nueva").value;
+      const password_confirmar = document.getElementById("password-confirmar").value;
+
+      if (password_nueva !== password_confirmar) {
+        return alert("❌ Las contraseñas nuevas no coinciden");
+      }
+
+      fetch(`${API_URL}/auth/change-password`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ password_actual, password_nueva }),
+      })
+        .then((r) => r.json())
+        .then((data) => {
+          if (data.error || data.message?.includes("incorrecta")) throw new Error(data.error || data.message);
+          alert("✅ Contraseña cambiada correctamente");
+          formPass.reset();
+        })
+        .catch((err) => alert("❌ " + err.message));
+    });
+  }
+
+  function configurarBotonesModulos() {
+    const pares = [
+      { btnAbrir: "btn-nuevo-usuario", btnCerrar: "btn-cancelar-usuario", box: "formulario-usuario-container", form: "form-usuario" },
+      { btnAbrir: "btn-nuevo-pedido", btnCerrar: "btn-cancelar-pedido", box: "formulario-pedido-container", form: "form-pedido" },
+      { btnAbrir: "btn-nuevo-proveedor", btnCerrar: "btn-cancelar-proveedor", box: "formulario-proveedor-container", form: "form-proveedor" },
+    ];
+  
+    pares.forEach(({ btnAbrir, btnCerrar, box, form }) => {
+      const abrir = document.getElementById(btnAbrir);
+      const cerrar = document.getElementById(btnCerrar);
+      const contenedor = document.getElementById(box);
+      const formulario = document.getElementById(form);
+  
+      if (abrir && contenedor) {
+        abrir.addEventListener("click", () => {
+          if (formulario) {
+            formulario.reset();
+            delete formulario.dataset.editId;
+          }
+          contenedor.style.display = "block";
+          contenedor.scrollIntoView({ behavior: "smooth" });
+        });
+      }
+      if (cerrar && contenedor) {
+        cerrar.addEventListener("click", () => {
+          if (formulario) {
+            formulario.reset();
+            delete formulario.dataset.editId;
+          }
+          contenedor.style.display = "none";
+        });
+      }
+    });
+  }
+}
   // Inicializar todo
   inicializarPanel()
+  configurarBotonesModulos()
+
 })
