@@ -910,7 +910,7 @@ document.addEventListener("DOMContentLoaded", () => {
             '<td style="text-transform: capitalize; font-weight: 600;">' + u.rol + "</td>" +
             '<td><button class="btn-icon btn-eliminar" onclick="eliminarUsuario(' + u.id_usuario + ')" title="Eliminar"><i class="fas fa-trash"></i></button></td>'
           tbody.appendChild(tr)
-          const cardsBox = document.getElementById("usuarios-cards-container");
+          const cardsBox = document.getElementById("usuarios-cards");
           if (cardsBox) {
             if (index === 0) cardsBox.innerHTML = "";
             const fotoU = u.foto_perfil || "./images/logo sin fondo.png";
@@ -1036,7 +1036,7 @@ document.addEventListener("DOMContentLoaded", () => {
       .then(() => {
         alert("✅ Pedido creado exitosamente");
         form.reset();
-        const box = document.getElementById("form-pedido-box"); if (box) box.style.display = "none"
+        const box = document.getElementById("formulario-pedido-container"); if (box) box.style.display = "none"
         cargarPedidos();
       })
       .catch((error) => alert("❌ " + error.message))
@@ -1266,7 +1266,7 @@ document.addEventListener("DOMContentLoaded", () => {
       .then(() => {
         alert("✅ Proveedor agregado exitosamente");
         form.reset();
-        const box = document.getElementById("form-proveedor-box");
+        const box = document.getElementById("formulario-proveedor-container");
         if (box) box.style.display = "none";
         cargarProveedores();
       })
@@ -1376,6 +1376,18 @@ document.addEventListener("DOMContentLoaded", () => {
       btnToggleVista.addEventListener("click", toggleVista)
     }
 
+    const btnVistaUsuarios = document.getElementById("btn-toggle-vista-usuarios");
+  if (btnVistaUsuarios) {
+    btnVistaUsuarios.addEventListener("click", () => {
+      const cards = document.getElementById("usuarios-cards");
+      const tabla = document.querySelector("#usuarios .panel-table-container");
+      if (!cards || !tabla) return;
+      const mostrandoCards = cards.style.display !== "none";
+      cards.style.display = mostrandoCards ? "none" : "grid";
+      tabla.style.display = mostrandoCards ? "block" : "none";
+    });
+  }
+
     if (btnNuevoProducto) {
       btnNuevoProducto.addEventListener("click", mostrarFormularioNuevoProducto)
     }
@@ -1437,7 +1449,7 @@ document.addEventListener("DOMContentLoaded", () => {
   }
   
 function configurarPerfilAdmin() {
-  const token = localStorage.getItem("token");
+  const token = localStorage.getItem("token"); 
   let u = JSON.parse(localStorage.getItem("usuario") || "{}");
 
   // 1. Mostrar datos actuales
@@ -1540,6 +1552,7 @@ function configurarPerfilAdmin() {
         .catch((err) => alert("❌ " + err.message));
     });
   }
+}
 
   function configurarBotonesModulos() {
     const pares = [
@@ -1561,7 +1574,6 @@ function configurarPerfilAdmin() {
             delete formulario.dataset.editId;
           }
           contenedor.style.display = "block";
-          contenedor.scrollIntoView({ behavior: "smooth" });
         });
       }
       if (cerrar && contenedor) {
@@ -1575,9 +1587,8 @@ function configurarPerfilAdmin() {
       }
     });
   }
-}
+  
   // Inicializar todo
-  inicializarPanel()
-  configurarBotonesModulos()
-
-})
+  inicializarPanel();
+  configurarBotonesModulos();
+});
