@@ -78,6 +78,14 @@
                         <p>PANEL DE ADMINISTRACIÓN</p>
                         <h1>Gestión del Sistema</h1>
                     </div>
+                    <div id="nombre-usuario-container">
+                        Bienvenido, <span id="nombre-usuario"></span>
+                    </div>
+                    <div style="display:inline-flex;align-items:center;gap:10px;margin-right:10px;">
+                        <img id="header-avatar" src="./images/logo sin fondo.png" alt="Avatar" style="width:38px;height:38px;border-radius:50%;object-fit:cover;border:2px solid #d96b27;">
+                            <span>Bienvenido, <strong id="nombre-usuario">Usuario</strong></span>
+                        <a href="editar-perfil.html" style="background:#f3f4f6;color:#333;padding:6px 10px;border-radius:6px;text-decoration:none;font-size:13px;border:1px solid #ddd;"><i class="fas fa-user-edit"></i> Mi Perfil</a>
+                    </div>
                     <button id="btn-logout" class="boton-logout">
                         <i class="fas fa-sign-out-alt"></i> Cerrar Sesión
                     </button>
@@ -228,6 +236,7 @@
                                         <!-- Los datos se cargarán dinámicamente -->
                                     </tbody>
                                 </table>
+                                <div id="usuarios-cards-container" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px;margin-top:20px;"></div>
                             </div>
                         </div>
                     </div>
@@ -260,44 +269,44 @@
                                 
                                 <div class="form-row">
                                     <div class="form-group">
-                                        <label for="stock">Disponibilidad / Stock <span class="required">*</span></label>
-                                        <select id="stock" name="stock" required>
-                                            <option value="15">En stock (Disponible)</option>
-                                            <option value="5">A pedido / Fabricación (Consultar)</option>
-                                            <option value="0">Sin stock</option>
-                                        </select>
-                                    </div>                                    
+                                        <label for="nombre_producto">Nombre del Producto <span class="required">*</span></label>
+                                        <input type="text" id="nombre_producto" name="nombre_producto" required>
+                                    </div>
                                     <div class="form-group">
                                         <label for="categoria">Categoría <span class="required">*</span></label>
-                                        <select id="categoria" name="id_categoria" required>
-                                            <option value="">Seleccionar categoría</option>
-                                            <option value="1">Sillas</option>
-                                            <option value="2">Mesas</option>
-                                            <option value="3">Muebles de sala</option>
-                                            <option value="4">Muebles de comedor</option>
-                                            <option value="5">Muebles de dormitorio</option>
-                                            <option value="6">Muebles de oficina</option>
-                                            <option value="7">Muebles de cocina</option>
-                                            <option value="8">Muebles de baño</option>
-                                            <option value="9">Exterior / Otros</option>
-                                            <option value="10">A medida / Otros</option>
-                                        </select>
+                                    <select id="categoria" name="id_categoria" required>
+                                        <option value="">Seleccionar categoría</option>
+                                        <option value="1">Sillas</option>
+                                        <option value="2">Mesas</option>
+                                        <option value="3">Muebles de sala</option>
+                                        <option value="4">Muebles de comedor</option>
+                                        <option value="5">Muebles de dormitorio</option>
+                                        <option value="6">Muebles de oficina</option>
+                                        <option value="7">Muebles de cocina</option>
+                                        <option value="8">Muebles de baño</option>
+                                        <option value="9">Exterior / Otros</option>
+                                        <option value="10">A medida / Otros</option>
+                                    </select>
                                     </div>
                                 </div>
-                                
+                        
                                 <div class="form-group">
                                     <label for="descripcion">Descripción <span class="required">*</span></label>
                                     <textarea id="descripcion" name="descripcion_producto" rows="3" required></textarea>
                                 </div>
-                                
+                        
                                 <div class="form-row">
                                     <div class="form-group">
                                         <label for="precio">Precio <span class="required">*</span></label>
                                         <input type="number" id="precio" name="precio" step="0.01" min="0" required>
                                     </div>
                                     <div class="form-group">
-                                        <label for="stock">Stock <span class="required">*</span></label>
-                                        <input type="number" id="stock" name="stock" min="0" required>
+                                        <label for="stock">Disponibilidad / Stock <span class="required">*</span></label>
+                                    <select id="stock" name="stock" required>
+                                        <option value="15">En stock (Disponible)</option>
+                                        <option value="5">A pedido / Fabricación (Consultar)</option>
+                                        <option value="0">Sin stock</option>
+                                    </select>
                                     </div>
                                 </div>
                                 

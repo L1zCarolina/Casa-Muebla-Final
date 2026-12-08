@@ -59,12 +59,14 @@ document.addEventListener("DOMContentLoaded", () => {
   // Función para inicializar el panel
   function inicializarPanel() {
     // Mostrar información del usuario
-    if (nombreUsuarioElement && usuario.nombre_usuario) {
-      nombreUsuarioElement.textContent = usuario.nombre_usuario
-    }
+    const primerNombre = (usuario.nombre_usuario || "Empleado").trim().split(" ")[0];
+    if (nombreUsuarioElement) nombreUsuarioElement.textContent = primerNombre;
+    if (nombreEmpleadoElement) nombreEmpleadoElement.textContent = usuario.nombre_usuario;
 
-    if (nombreEmpleadoElement && usuario.nombre_usuario) {
-      nombreEmpleadoElement.textContent = usuario.nombre_usuario
+    const headerAvatar = document.getElementById("header-avatar");
+    if (headerAvatar) {
+      headerAvatar.src = usuario.foto_perfil || "./images/logo sin fondo.png";
+      headerAvatar.onerror = function () { this.src = "./images/logo sin fondo.png"; };
     }
 
     if (emailEmpleadoElement && usuario.email_usuario) {

@@ -897,7 +897,7 @@ document.addEventListener("DOMContentLoaded", () => {
           return
         }
 
-        usuarios.forEach((u) => {
+        usuarios.forEach((u, index) => {
           const tr = document.createElement("tr")
           tr.innerHTML =
             "<td>" + u.id_usuario + "</td>" +
@@ -906,6 +906,18 @@ document.addEventListener("DOMContentLoaded", () => {
             '<td style="text-transform: capitalize; font-weight: 600;">' + u.rol + "</td>" +
             '<td><button class="btn-icon btn-eliminar" onclick="eliminarUsuario(' + u.id_usuario + ')" title="Eliminar"><i class="fas fa-trash"></i></button></td>'
           tbody.appendChild(tr)
+          const cardsBox = document.getElementById("usuarios-cards-container");
+          if (cardsBox) {
+            if (index === 0) cardsBox.innerHTML = "";
+            const fotoU = u.foto_perfil || "./images/logo sin fondo.png";
+            cardsBox.innerHTML += `
+              <div style="background:#fff;border:1px solid #eee;border-radius:12px;padding:18px;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,0.06);">
+                <img src="${fotoU}" onerror="this.src='./images/logo sin fondo.png'" style="width:76px;height:76px;border-radius:50%;object-fit:cover;border:3px solid #d96b27;margin-bottom:10px;">
+                <h4 style="margin:4px 0;color:#222;">${u.nombre_usuario}</h4>
+                <p style="margin:2px 0;font-size:13px;color:#666;">${u.email_usuario}</p>
+                <span style="display:inline-block;margin-top:8px;padding:3px 10px;border-radius:12px;font-size:12px;font-weight:bold;background:#fff3e0;color:#d96b27;text-transform:uppercase;">${u.rol}</span>
+              </div>`;
+          }
         })
       })
       .catch((error) => {
@@ -1062,16 +1074,17 @@ document.addEventListener("DOMContentLoaded", () => {
           const total = "$" + Number.parseFloat(p.total || 0).toFixed(2);
 
           const badgeAvance = meta.avance
-          ? `<br><span style="color:#1b5e20;font-size:12px;">🔨 Avance: ${meta.avance}</span>`
-          : "";
-        const badgeMaterial = meta.material_faltante
-          ? `<br><span style="background:#ffebee;color:#c62828;padding:2px 6px;border-radius:4px;font-size:12px;font-weight:bold;">⚠️ FALTA MATERIAL: ${meta.material_faltante}</span>`
-          : "";
-    
-        tr.innerHTML =
-          "<td>#" + p.id_pedido + "</td>" +
-          "<td><strong>" + cliente + "</strong><br><small>" + (meta.detalle || "") + "</small>" + badgeAvance + badgeMaterial + "</td>" +
-          "<td>" + empleados + "</td>" +
+            ? `<br><span style="color:#1b5e20;font-size:12px;">🔨 Avance: ${meta.avance}</span>`
+            : "";
+          const badgeMaterial = meta.material_faltante
+            ? `<br><span style="background:#ffebee;color:#c62828;padding:2px 6px;border-radius:4px;font-size:12px;font-weight:bold;">⚠️ FALTA MATERIAL: ${meta.material_faltante}</span>`
+            : "";
+
+          const tr = document.createElement("tr");
+          tr.innerHTML =
+            "<td>#" + p.id_pedido + "</td>" +
+            "<td><strong>" + cliente + "</strong><br><small>" + (meta.detalle || "") + "</small>" + badgeAvance + badgeMaterial + "</td>" +
+            "<td>" + empleados + "</td>" +
     
             "<td>Inicio: " + fInicio + "<br>Entrega: " + fEntrega + "</td>" +
             "<td>" + pagoInfo + "</td>" +
@@ -1315,6 +1328,16 @@ document.addEventListener("DOMContentLoaded", () => {
   // ========== INICIALIZACIÓN ==========
 
   function inicializarPanel() {
+    const uActual = JSON.parse(localStorage.getItem("usuario") || "{}");
+    const primerNombre = (uActual.nombre_usuario || "Admin").trim().split(" ")[0];
+    const headerNombre = document.getElementById("nombre-usuario");
+    const headerAvatar = document.getElementById("header-avatar");
+    if (headerNombre) headerNombre.textContent = primerNombre;
+    if (headerAvatar) {
+      headerAvatar.src = uActual.foto_perfil || "./images/logo sin fondo.png";
+      headerAvatar.onerror = function () { this.src = "./images/logo sin fondo.png"; };
+    }
+    
     // Logout
     if (btnLogout) {
       btnLogout.addEventListener("click", () => {
