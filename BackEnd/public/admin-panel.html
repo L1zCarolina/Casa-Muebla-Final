@@ -5,19 +5,20 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <!-- Enlace a la hoja de estilos CSS -->
     <link rel="stylesheet" href="./css/estilos.css">
+    <link rel="stylesheet" href="./css/productos-admin.css">
+
     <!-- Enlace a la biblioteca de iconos de FontAwesome -->
     <script src="https://kit.fontawesome.com/c499d04190.js" crossorigin="anonymous"></script>
 
     <!-- Boxicons CSS -->
     <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
     <title>Casa Muebla Carpintería - Panel de Administración</title>
-<style>.panel-section{display:none!important}.panel-section.active{display:block!important}</style>
 </head>
 <body>
     <header>
         <nav>
             <div class="nav-bar">
-                <i class='bx bx-menu siderbarOpen'></i><
+                <i class='bx bx-menu siderbarOpen'></i>
                 <span class="logo navLogo"><img src="./images/logo sin fondo.png" alt="">
                 </span>
             
@@ -77,10 +78,7 @@
                         <p>PANEL DE ADMINISTRACIÓN</p>
                         <h1>Gestión del Sistema</h1>
                     </div>
-                    <div style="display:inline-flex;align-items:center;gap:10px;">
-                        <img id="header-avatar" src="./images/logo sin fondo.png" alt="Avatar" style="width:38px;height:38px;border-radius:50%;object-fit:cover;border:2px solid #d96b27;">
-                        <span>Bienvenid@, <strong id="nombre-usuario">Admin</strong></span>
-                    </div>
+                    
                     <button id="btn-logout" class="boton-logout">
                         <i class="fas fa-sign-out-alt"></i> Cerrar Sesión
                     </button>
@@ -102,9 +100,6 @@
                     </button>
                     <button class="panel-nav-btn" data-section="proveedores">
                         <i class="fas fa-truck"></i> Proveedores
-                    </button>
-                    <button class="panel-nav-btn" data-section="perfil">
-                        <i class="fas fa-truck"></i> Mi Perfil
                     </button>
                 </div>
                 
@@ -134,67 +129,8 @@
                                 <h3>Proveedores</h3>
                                 <p class="count">0</p>
                             </div>
-                            <div class="dashboard-card">
-                                <i class="fas fa-truck"></i>
-                                <h3>Mi Perfil</h3>
-                                <p class="count">0</p>
-                            </div>
                         </div>
                         
-                        <!-- Mi Perfil -->
-                    <div class="panel-section" id="perfil">
-                        <h2>Mi Perfil</h2>
-                        <div class="perfil-container">
-                            <div class="perfil-info">
-                                <div class="perfil-avatar">
-                                    <img id="foto-perfil" src="/placeholder.svg?height=150&width=150" alt="Avatar de usuario">
-                                    <label for="nueva-foto" class="cambiar-avatar">
-                                        <i class="fas fa-camera"></i>
-                                        <input type="file" id="nueva-foto" name="foto_perfil" accept="image/*" style="display: none;">
-                                    </label>
-                                </div>
-                                <div class="perfil-detalles">
-                                    <h3 id="nombre-admin">Nombre del Administrador</h3>
-                                    <p id="email-admin">email@ejemplo.com</p>
-                                    <p id="rol-admin">Rol: Administrador</p>
-                                    <p id="fecha-registro">Administrador desde: 15/03/2024</p>
-                                </div>
-                            </div>
-                            
-                            <div class="perfil-editar">
-                                <h3>Editar Información Personal</h3>
-                                <form id="form-editar-perfil" class="panel-form">
-                                    <div class="form-group">
-                                        <label for="editar-nombre">Nombre:</label>
-                                        <input type="text" id="editar-nombre" name="nombre_usuario" required>
-                                    </div>
-                                    <div class="form-group">
-                                        <label for="editar-email">Email:</label>
-                                        <input type="email" id="editar-email" name="email_usuario" required>
-                                    </div>
-                                    <button type="submit" class="boton-panel">Guardar Cambios</button>
-                                </form>
-                                
-                                <h3>Cambiar Contraseña</h3>
-                                <form id="form-cambiar-password" class="panel-form">
-                                    <div class="form-group">
-                                        <label for="password-actual">Contraseña Actual:</label>
-                                        <input type="password" id="password-actual" name="password_actual" required>
-                                    </div>
-                                    <div class="form-group">
-                                        <label for="password-nueva">Nueva Contraseña:</label>
-                                        <input type="password" id="password-nueva" name="password_nueva" required>
-                                    </div>
-                                    <div class="form-group">
-                                        <label for="password-confirmar">Confirmar Contraseña:</label>
-                                        <input type="password" id="password-confirmar" name="password_confirmar" required>
-                                    </div>
-                                        <button type="submit" class="boton-panel">Cambiar Contraseña</button><div class="form-actions">
-                                </form>
-                            </div>
-                        </div>
-                    </div>
-
                         <div class="dashboard-summary">
                             <div class="summary-card">
                                 <h3>Actividad Reciente</h3>
@@ -233,82 +169,55 @@
                     </div>
                     
                     <!-- Gestión de Usuarios -->
-                    <div class="panel-section" id="usuario">
-                        <!-- Mensaje de estado -->
-                        <div id="mensaje-usuario" class="mensaje-estado"></div>
-                        
-                        <div class="usuarios-header">
-                            <h2>Gestión de Usuarios</h2>
-                            <div class="usuario-controles">
-                                <button id="btn-toggle-vista-usuarios" class="boton-panel" style="background-color: #6c757d;">
-                                    <i class="fas fa-table"></i> Vista Tabla
+                    <div class="panel-section" id="usuarios">
+                        <div class="productos-header">
+                            <h2>Gestión de Pedidos</h2>
+                            <div class="productos-controles">
+                                <button type="button" onclick="exportarSeccionCSV('pedidos')" class="boton-panel" style="background-color: #28a745;">
+                                    <i class="fas fa-file-csv"></i> Exportar Planilla
                                 </button>
-                                <button onclick="exportarTablaExcel()" class="boton-panel" style="background-color: #28a745;">
-                                    <i class="fas fa-file-excel"></i> Exportar Planilla
-                                </button>
-                                <button id="btn-nuevo-usuario" class="boton-panel">
-                                    <i class="fas fa-plus"></i> Nuevo Usuario
+                                <button type="button" onclick="toggleFormSeccion('form-pedido-box')" class="boton-panel">
+                                    <i class="fas fa-plus"></i> Nuevo Pedido
                                 </button>
                             </div>
                         </div>
-
-                        <!-- Formulario de Usuarios (inicialmente oculto) -->
-                        <div id="formulario-usuario-container" style="display: none;"> 
-                            <h3 id="formulario-titulo">Nuevo Usuario</h3>  
-                            <form id="formulario-usuario" enctype="multipart/form-data">
-                                <input type="hidden" id="usuario-id" name="id_usuario">
-                                
-                                <div class="form-row">  
-                                <div class="form-group">
-                                    <label for="nombre_usuario">Nombre de Usuario:</label>
-                                    <input type="text" id="nombre_usuario" name="nombre_usuario" required>
-                                </div>
-                                <div class="form-group">
-                                    <label for="email_usuario">Email:</label>
-                                    <input type="email" id="email_usuario" name="email_usuario" required>
-                                </div>
-                                <div class="form-group">
-                                    <label for="password_usuario">Contraseña (mín. 8 caracteres, 1 mayúscula y 1 número):</label>
-                                    <div style="position: relative; display: flex; align-items: center;">
-                                        <input type="password" id="password_usuario" name="password_usuario" required style="width: 100%; padding-right: 40px;">
-                                        <button type="button" id="toggle-pass-usuario" style="position: absolute; right: 10px; background: none; border: none; cursor: pointer; color: #666;">
-                                            <i class="fas fa-eye"></i>
-                                        </button>
-                                    </div>
-                                </div>
-                                <div class="form-group">
-                                    <label for="rol_usuario">Rol:<span class="required">*</span></label>
-                                    <select id="rol_usuario" name="rol_usuario" required>
-                                        <option value="">Seleccionar Rol...</option>
-                                        <option value="admin">Administrador</option>
-                                        <option value="empleado">Empleado</option>
-                                    </select>
-                                </div><div class="form-actions">
-                                    <button type="submit" id="btn-guardar-usuario" class="boton-panel">
-                                        <i class="fas fa-save"></i> Guardar Usuario
-                                    <button type="button" id="btn-cancelar-usuario" class="boton-panel" style="background-color: #6c757d; margin-left: 10px;">
-                                        <i class="fas fa-times"></i> Cancelar
+                        <div id="form-pedido-box" style="display: none;">
+                            <!-- Acá adentro va <form id="formulario-pedido">  -->
+                        </div>                        
+                        
+                        <form id="formulario-usuario" class="panel-form">
+                            <div class="form-group">
+                                <label for="nombre_usuario">Nombre de Usuario:</label>
+                                <input type="text" id="nombre_usuario" name="nombre_usuario" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="email_usuario">Email:</label>
+                                <input type="email" id="email_usuario" name="email_usuario" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="password_usuario">Contraseña (mín. 8 caracteres, 1 mayúscula y 1 número):</label>
+                                <div style="position: relative; display: flex; align-items: center;">
+                                    <input type="password" id="password_usuario" name="password_usuario" required style="width: 100%; padding-right: 40px;">
+                                    <button type="button" id="toggle-pass-usuario" style="position: absolute; right: 10px; background: none; border: none; cursor: pointer; color: #666;">
+                                        <i class="fas fa-eye"></i>
                                     </button>
                                 </div>
+                            </div>
+                            <div class="form-group">
+                                <label for="rol_usuario">Rol:</label>
+                                <select id="rol_usuario" name="rol_usuario" required>
+                                    <option value="admin">Administrador</option>
+                                    <option value="empleado">Empleado</option>
+                                </select>
+                            </div>
+                            <button type="submit" class="boton-panel">Registrar Usuario</button>
                         </form>
-                        </div>
-                        </form>
-                        
-                        <!-- Vista de Cards (por defecto) -->
-                        <div id="usuarios-cards" class="usuarios-grid">
-                            <!-- Las cards se cargarán dinámicamente -->
-                        </div>
-
-                        <!-- Vista de Tabla (oculta por defecto) -->
-                        <div id="usuarios-tabla-container" class="panel-table-container" style="display: none;">
+                        <div class="panel-table-container">
                             <h3>Usuarios Registrados</h3>
                             <div id="lista-usuarios" class="panel-table">
                                 <table>
                                     <thead>
                                         <tr>
-                                            <th class="checkbox-header" style="width: 40px;">
-                                                <input type="checkbox" id="selectAll" onchange="seleccionarTodos()">
-                                            </th>
                                             <th>ID</th>
                                             <th>Nombre</th>
                                             <th>Email</th>
@@ -386,35 +295,35 @@
                                     <div class="form-group">
                                         <label for="stock">Disponibilidad / Stock <span class="required">*</span></label>
                                     <select id="stock" name="stock" required>
-                                        <option value="">Seleccionar stock...</option>
                                         <option value="15">En stock (Disponible)</option>
                                         <option value="5">A pedido / Fabricación (Consultar)</option>
                                         <option value="0">Sin stock</option>
                                     </select>
                                     </div>
-                                    <div class="form-group">
-                                        <label for="imagen_producto">Imagen del Producto</label>
-                                        <input type="file" id="imagen_producto" name="imagen_producto" accept="image/*">
-                                        <span class="info-text">Formatos permitidos: JPG, JPEG, PNG. Tamaño máximo: 5MB</span>
-                                    </div>
-
-                                    <!-- Vista previa de imagen actual (solo en edición) -->
-                                    <div id="imagen-actual-container" style="display: none;">
-                                        <label>Imagen Actual:</label>
-                                        <div id="imagen-actual-preview"></div>
-                                    </div>
-                                    
-                                    <!-- Vista previa de nueva imagen -->
-                                    <div id="imagen-preview" class="imagen-preview"></div>
-                                    
-                                    <div class="form-actions">
-                                        <button type="submit" id="btn-guardar-producto" class="boton-panel">
-                                            <i class="fas fa-save"></i> Guardar Producto
-                                        </button>
-                                        <button type="button" id="btn-cancelar-producto" class="boton-panel" style="background-color: #6c757d; margin-left: 10px;">
-                                            <i class="fas fa-times"></i> Cancelar
-                                        </button>
-                                    </div>
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label for="imagen_producto">Imagen del Producto</label>
+                                    <input type="file" id="imagen_producto" name="imagen_producto" accept="image/*">
+                                    <span class="info-text">Formatos permitidos: JPG, JPEG, PNG. Tamaño máximo: 5MB</span>
+                                </div>
+                                
+                                <!-- Vista previa de imagen actual (solo en edición) -->
+                                <div id="imagen-actual-container" style="display: none;">
+                                    <label>Imagen Actual:</label>
+                                    <div id="imagen-actual-preview"></div>
+                                </div>
+                                
+                                <!-- Vista previa de nueva imagen -->
+                                <div id="imagen-preview" class="imagen-preview"></div>
+                                
+                                <div class="form-actions">
+                                    <button type="submit" id="btn-guardar-producto" class="boton-panel">
+                                        <i class="fas fa-save"></i> Guardar Producto
+                                    </button>
+                                    <button type="button" id="btn-cancelar-producto" class="boton-panel" style="background-color: #6c757d; margin-left: 10px;">
+                                        <i class="fas fa-times"></i> Cancelar
+                                    </button>
                                 </div>
                             </form>
                         </div>
@@ -490,34 +399,20 @@
                     
                     <!-- Gestión de Pedidos -->
                     <div class="panel-section" id="pedidos">
-                        <!-- Mensaje de estado -->
-                        <div id="mensaje-pedidos" class="mensaje-estado"></div>
-                        <div class="pedidos-header">
+                        <div class="productos-header">
                             <h2>Gestión de pedidos</h2>
-                            <div class="pedidos-controles">
-                                <button id="btn-toggle-vista-pedidos" class="boton-panel" style="background-color: #6c757d;">
-                                    <i class="fas fa-table"></i> Vista Tabla
-                                </button>
+                            <div class="productos-controles">
                                 <button type="button" onclick="exportarSeccionCSV('usuarios')" class="boton-panel" style="background-color: #28a745;">
                                     <i class="fas fa-file-csv"></i> Exportar Planilla
                                 </button>
-                                <button id="btn-nuevo-pedido" class="boton-panel"><i class="fas fa-plus"></i> Nuevo Pedido</button>
                             </div>
                         </div>
+                        
 
-                        <!-- Formulario de Pedido (inicialmente oculto) -->
-                        <div id="formulario-pedido-container" class="panel-form" style="display: none;">
-                            <h3 id="formulario-titulo">Nuevo Pedido</h3>
-
+                        <form id="formulario-pedido" class="panel-form">
                             <div class="form-row">
                                 <div class="form-group">
-                                    <label for="nombre_producto">Nombre del Pedido <span class="required">*</span></label>
-                                    <input type="text" id="nombre_Pedido" name="nombre_Pedido" required>
-                                </div>
-
-                            <div class="form-row">
-                                <div class="form-group">
-                                    <label for="nombre_cliente_pedido">Nombre del Cliente:</label>
+                                    <label for="nombre_cliente_pedido">Nombre del Cliente (o elegir registrado):</label>
                                     <input type="text" id="nombre_cliente_pedido" list="lista-clientes-sugeridos" placeholder="Escribe el nombre..." required>
                                     <datalist id="lista-clientes-sugeridos"></datalist>
                                 </div>
@@ -540,7 +435,6 @@
                                 <div class="form-group">
                                     <label for="metodo_pago">Método de Pago:</label>
                                     <select id="metodo_pago" name="metodo_pago" required>
-                                        <option value="">Seleccionar metodo de pago...</option>
                                         <option value="Mercado Pago">Mercado Pago</option>
                                         <option value="Transferencia">Transferencia</option>
                                         <option value="Efectivo">Efectivo</option>
@@ -550,7 +444,6 @@
                                 <div class="form-group">
                                     <label for="modalidad_pago">Modalidad de Pago:</label>
                                     <select id="modalidad_pago" required>
-                                        <option value="">Seleccionar modalidad de pago...</option>
                                         <option value="Seña (50%) + Saldo">Dejó seña (50%)</option>
                                         <option value="En cuotas">En cuotas</option>
                                         <option value="Pago total al finalizar">Pago total al finalizar</option>
@@ -566,7 +459,6 @@
                                 <div class="form-group">
                                     <label for="estado_pedido">Estado:</label>
                                     <select id="estado_pedido" name="estado_pedido" required>
-                                        <option value="">Seleccionar estado...</option>
                                         <option value="pendiente">Pendiente</option>
                                         <option value="en_proceso">En Proceso</option>
                                         <option value="completado">Completado</option>
@@ -584,14 +476,7 @@
                                     <input type="text" id="notas_pedido" placeholder="Ej: Mesa roble 160x80">
                                 </div>
                             </div>
-                            ><div class="form-actions">
-                                    <button type="submit" id="btn-guardar-pedido" class="boton-panel">
-                                        <i class="fas fa-save"></i> Guardar Pedido
-                                    </button>
-                                    <button type="button" id="btn-cancelar-pedido" class="boton-panel" style="background-color: #6c757d; margin-left: 10px;">
-                                        <i class="fas fa-times"></i> Cancelar
-                                    </button>
-                                </div>
+                            <button type="submit" class="boton-panel">Crear Pedido</button>
                         </form>
                         
 
@@ -622,28 +507,22 @@
                     
                     <!-- Gestión de Proveedores -->
                     <div class="panel-section" id="proveedores">
-                        <div class="proveedores-header">
+                        <div class="productos-header">
                             <h2>Gestión de Proveedores</h2>
-                                <i class="fas fa-table"></i> Vista Tabla
-                            </button>
-                            <button onclick="exportarTablaExcel()" class="boton-panel" style="background-color: #28a745;">
-                                <i class="fas fa-file-excel"></i> Exportar Planilla
-                            </button>
-                            <button id="btn-nuevo-proveedor" class="boton-panel">
-                                <i class="fas fa-plus"></i> Nuevo proveedor
-                            </button>
+                            <div class="productos-controles">
+                                <button type="button" onclick="exportarSeccionCSV('proveedores')" class="boton-panel" style="background-color: #28a745;">
+                                    <i class="fas fa-file-csv"></i> Exportar Planilla
+                                </button>
+                                <button type="button" onclick="toggleFormSeccion('form-proveedor-box')" class="boton-panel">
+                                    <i class="fas fa-plus"></i> Nuevo Proveedor
+                                </button>
                             </div>
                         </div>
-
-                        <div id="formulario-proveedor-container" style="display: none;">
+                        <div id="form-proveedor-box" style="display: none;">
                             <!-- En #materiales-checkboxes agregá Mármol, Melamina y Herrajes -->
                         </div>                        
 
                         <form id="formulario-proveedor" class="panel-form">
-                            <h3 id="formulario-titulo">Nuevo Proveedor</h3>
-                            <form id="formulario-proveedpr" enctype="multipart/form-data">
-                                <input type="hidden" id="proveedor-id" name="id_proveedor">
-
                             <div class="form-row">
                                 <div class="form-group">
                                     <label for="nombre_proveedor">Nombre de la Empresa / Proveedor:</label>
@@ -670,10 +549,6 @@
                                     <input type="text" id="direccion_proveedor" name="direccion" required>
                                 </div>
                                 <div class="form-group">
-                                    <label for="notas_proveedor">Observaciones (precios, calidad, demoras):</label>
-                                    <input type="text" id="notas_proveedor" placeholder="Ej: Muy económico en placas MDF, entrega rápida">
-                                </div>
-                                <div class="form-group">
                                     <label for="tipo_material">Tipo de Material:</label>
                                     <div class="form-group">
                                         <label>Tipos de Material (puedes elegir varios):</label>
@@ -684,34 +559,27 @@
                                             <label><input type="checkbox" value="Textil"> Textil</label>
                                             <label><input type="checkbox" value="Herrajes"> Herrajes</label>
                                             <label><input type="checkbox" value="Pinturas/Lacas"> Pinturas/Lacas</label>
-                                            <label><input type="checkbox" value="Otros"> Otros</label>
                                         </div>
                                     </div>
                                     <div class="form-row">
                                         <div class="form-group">
                                             <label for="calificacion_proveedor">Calificación:</label>
                                             <select id="calificacion_proveedor">
-                                                <option value="">Calificar...</option>
                                                 <option value="⭐⭐⭐⭐⭐ Excelente">⭐⭐⭐⭐⭐ Excelente</option>
                                                 <option value="⭐⭐⭐⭐ Muy Bueno">⭐⭐⭐⭐ Muy Bueno</option>
                                                 <option value="⭐⭐⭐ Bueno">⭐⭐⭐ Bueno</option>
                                                 <option value="⭐⭐ Regular">⭐⭐ Regular</option>
-                                                <option value="⭐ Muy Mala">⭐ Muy Mala</option>
                                             </select>
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="notas_proveedor">Observaciones (precios, calidad, demoras):</label>
+                                            <input type="text" id="notas_proveedor" placeholder="Ej: Muy económico en placas MDF, entrega rápida">
                                         </div>
                                     </div>
                                 </div>
                             </div>
-                            <div class="form-actions">
-                                    <button type="submit" id="btn-guardar-proveedor" class="boton-panel">
-                                        <i class="fas fa-save"></i> Guardar Proveedor
-                                    </button>
-                                    <button type="button" id="btn-cancelar-proveedor" class="boton-panel" style="background-color: #6c757d; margin-left: 10px;">
-                                        <i class="fas fa-times"></i> Cancelar
-                                    </button>
-                                </div>
+                            <button type="submit" class="boton-panel">Agregar Proveedor</button>
                         </form>
-                    </div>
 
                         <div class="panel-table-container">
                             <h3>Proveedores Registrados</h3>
@@ -719,9 +587,6 @@
                                 <table>
                                     <thead>
                                         <tr>
-                                            <th class="checkbox-header" style="width: 40px;">
-                                                <input type="checkbox" id="selectAll" onchange="seleccionarTodos()">
-                                            </th>
                                             <th>ID</th>
                                             <th>Nombre</th>
                                             <th>Email</th>
