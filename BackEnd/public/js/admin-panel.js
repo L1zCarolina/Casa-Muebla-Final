@@ -908,7 +908,7 @@ document.addEventListener("DOMContentLoaded", () => {
             "<td>" + u.nombre_usuario + "</td>" +
             "<td>" + u.email_usuario + "</td>" +
             '<td style="text-transform: capitalize; font-weight: 600;">' + u.rol + "</td>" +
-            '<td><button class="btn-icon btn-eliminar" onclick="eliminarUsuario(' + u.id_usuario + ')" title="Eliminar"><i class="fas fa-trash"></i></button></td>'
+            '<td class="acciones-celda"><button class="btn-icon btn-editar" onclick="editarUsuario(' + u.id_usuario + ')" title="Editar"><i class="fas fa-edit"></i></button><button class="btn-icon btn-eliminar" onclick="eliminarUsuario(' + u.id_usuario + ')" title="Eliminar"><i class="fas fa-trash"></i></button></td>'
           tbody.appendChild(tr)
           const cardsBox = document.getElementById("usuarios-cards");
           if (cardsBox) {
@@ -1099,7 +1099,7 @@ document.addEventListener("DOMContentLoaded", () => {
               '<option value="cancelado"' + (estado === "cancelado" ? " selected" : "") + ">Cancelado</option>" +
             "</select></td>" +
             "<td>" + total + "</td>" +
-            '<td><button class="btn-icon btn-eliminar" onclick="eliminarPedido(' + p.id_pedido + ')" title="Eliminar"><i class="fas fa-trash"></i></button></td>';
+            '<td class="acciones-celda"><button class="btn-icon btn-editar" onclick="editarPedido(' + p.id_pedido + ')" title="Editar"><i class="fas fa-edit"></i></button><button class="btn-icon btn-eliminar" onclick="eliminarPedido(' + p.id_pedido + ')" title="Eliminar"><i class="fas fa-trash"></i></button></td>';
           tbody.appendChild(tr);
         });
       })
@@ -1187,7 +1187,7 @@ document.addEventListener("DOMContentLoaded", () => {
         tbody.innerHTML = ""
 
         if (proveedores.length === 0) {
-          tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;">No hay proveedores registrados</td></tr>'
+          tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;">No hay proveedores registrados</td></tr>'
           return
         }
 
@@ -1198,8 +1198,8 @@ document.addEventListener("DOMContentLoaded", () => {
             "<td><strong>" + prov.nombre_proveedor + "</strong><br><small>Contacto: " + (prov.contacto_nombre || "-") + "</small></td>" +
             "<td>" + (prov.contacto_email || "-") + "</td>" +
             "<td>" + (prov.contacto_telefono || "-") + "</td>" +
-            '<td style="text-transform: capitalize;">' + (prov.tipo_material || "-") + "</td>" +
-            '<td><button class="btn-icon btn-eliminar" onclick="eliminarProveedor(' + prov.id_proveedor + ')" title="Eliminar"><i class="fas fa-trash"></i></button></td>'
+            '<td>'+((prov.notas||"").match(/Materiales:\s*([^|]+)/)?.[1]?.trim()||prov.tipo_material||"-")+"</td><td>"+((prov.notas||"").match(/\|\s*([^|-]+)/)?.[1]?.trim()||"-")+"</td><td>"+((prov.notas||"").includes(" - ")?(prov.notas||"").split(" - ").slice(1).join(" - ").trim():"-")+"</td>" +
+            '<td class="acciones-celda"><button class="btn-icon btn-editar" onclick="editarProveedor(' + prov.id_proveedor + ')" title="Editar"><i class="fas fa-edit"></i></button><button class="btn-icon btn-eliminar" onclick="eliminarProveedor(' + prov.id_proveedor + ')" title="Eliminar"><i class="fas fa-trash"></i></button></td>'
           tbody.appendChild(tr)
         })
       })
