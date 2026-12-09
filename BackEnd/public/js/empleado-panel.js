@@ -135,6 +135,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     // Configurar cambio de foto de perfil
     configurarCambioFotoPerfil();
+  }
   // Función para cargar datos desde la API
   function cargarDatosAPI() {
     // Cargar datos de productos
@@ -346,7 +347,7 @@ if (btnNuevoPedEmp) {
         metodo_pago: "A definir",
         direccion_envio: "Taller / A confirmar",
         fecha_entrega: null,
-        notas: JSON.stringify(notasObj),s
+        notas: JSON.stringify(notasObj),
       }),
     })
       .then((r) => r.json())
@@ -755,3 +756,4 @@ function cargarTablaPedidos(pedidos) {
     }
   }
 
+});

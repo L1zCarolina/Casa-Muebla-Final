@@ -1200,7 +1200,6 @@ document.addEventListener("DOMContentLoaded", () => {
             "<td>" + (prov.contacto_telefono || "-") + "</td>" +
             '<td style="text-transform: capitalize;">' + (prov.tipo_material || "-") + "</td>" +
             '<td><button class="btn-icon btn-eliminar" onclick="eliminarProveedor(' + prov.id_proveedor + ')" title="Eliminar"><i class="fas fa-trash"></i></button></td>'
-            '<td style="text-transform: capitalize;"><strong>' + (prov.tipo_material || "-") + '</strong><br><small style="color:#555;">' + (prov.notas || "") + "</small></td>" +
           tbody.appendChild(tr)
         })
       })
@@ -1556,9 +1555,9 @@ function configurarPerfilAdmin() {
 
   function configurarBotonesModulos() {
     const pares = [
-      { btnAbrir: "btn-nuevo-usuario", btnCerrar: "btn-cancelar-usuario", box: "formulario-usuario-container", form: "form-usuario" },
-      { btnAbrir: "btn-nuevo-pedido", btnCerrar: "btn-cancelar-pedido", box: "formulario-pedido-container", form: "form-pedido" },
-      { btnAbrir: "btn-nuevo-proveedor", btnCerrar: "btn-cancelar-proveedor", box: "formulario-proveedor-container", form: "form-proveedor" },
+      { btnAbrir: "btn-nuevo-usuario", btnCerrar: "btn-cancelar-usuario", box: "formulario-usuario-container", form: "formulario-usuario" },
+      { btnAbrir: "btn-nuevo-pedido", btnCerrar: "btn-cancelar-pedido", box: "formulario-pedido-container", form: "formulario-pedido" },
+      { btnAbrir: "btn-nuevo-proveedor", btnCerrar: "btn-cancelar-proveedor", box: "formulario-proveedor-container", form: "formulario-proveedor" },
     ];
   
     pares.forEach(({ btnAbrir, btnCerrar, box, form }) => {
