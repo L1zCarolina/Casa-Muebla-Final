@@ -168,72 +168,8 @@
                     </div>
                     
                     <!-- Gestión de Usuarios -->
-                    <div class="panel-section" id="usuarios">
-                        <div class="productos-header">
-                            <div class="pedidos-header"><h2>Gestión de Pedidos</h2><div class="pedidos-controles"><button type="button" onclick="exportarSeccionCSV('pedidos')" class="boton-panel" style="background:#28a745">Exportar</button><button type="button" id="btn-nuevo-pedido" class="boton-panel">+ Nuevo Pedido</button></div></div>
-                            <div class="productos-controles">
-                                <button type="button" onclick="exportarSeccionCSV('pedidos')" class="boton-panel" style="background-color: #28a745;">
-                                    <i class="fas fa-file-csv"></i> Exportar Planilla
-                                </button>
-                                <button type="button" onclick="toggleFormSeccion('form-pedido-box')" class="boton-panel">
-                                    <i class="fas fa-plus"></i> Nuevo Pedido
-                                </button>
-                            </div>
-                        </div>
-                        <div id="form-pedido-box" style="display: none;">
-                            <!-- Acá adentro va <div id="formulario-pedido-container" style="display:none"><form id="formulario-pedido">  -->
-                        </div>                        
-                        
-                        <div id="formulario-usuario-container" style="display:none"><form id="formulario-usuario" class="panel-form">
-                            <div class="form-group">
-                                <label for="nombre_usuario">Nombre de Usuario:</label>
-                                <input type="text" id="nombre_usuario" name="nombre_usuario" required>
-                            </div>
-                            <div class="form-group">
-                                <label for="email_usuario">Email:</label>
-                                <input type="email" id="email_usuario" name="email_usuario" required>
-                            </div>
-                            <div class="form-group">
-                                <label for="password_usuario">Contraseña (mín. 8 caracteres, 1 mayúscula y 1 número):</label>
-                                <div style="position: relative; display: flex; align-items: center;">
-                                    <input type="password" id="password_usuario" name="password_usuario" required style="width: 100%; padding-right: 40px;">
-                                    <button type="button" id="toggle-pass-usuario" style="position: absolute; right: 10px; background: none; border: none; cursor: pointer; color: #666;">
-                                        <i class="fas fa-eye"></i>
-                                    </button>
-                                </div>
-                            </div>
-                            <div class="form-group">
-                                <label for="rol_usuario">Rol:</label>
-                                <select id="rol_usuario" name="rol_usuario" required>
-                                    <option value="admin">Administrador</option>
-                                    <option value="empleado">Empleado</option>
-                                </select>
-                            </div>
-                            <div class="form-actions"><div class="form-actions"><button type="submit" class="boton-panel">Registrar Usuario</button> <button type="button" id="btn-cancelar-pedido" class="boton-panel" style="background:#6c757d">Cancelar</button></div> <button type="button" id="btn-cancelar-usuario" class="boton-panel" style="background:#6c757d">Cancelar</button></div>
-                        </form></div></div><div id="usuarios-cards" style="display:none;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px;margin-bottom:20px"></div>
-                        <div class="panel-table-container">
-                            <h3>Usuarios Registrados</h3>
-                            <div id="lista-usuarios" class="panel-table">
-                                <table>
-                                    <thead>
-                                        <tr>
-                                            <th>ID</th>
-                                            <th>Nombre</th>
-                                            <th>Email</th>
-                                            <th>Rol</th>
-                                            <th>Acciones</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        <!-- Los datos se cargarán dinámicamente -->
-                                    </tbody>
-                                </table>
-                            </div>
-                        </div>
-                    </div>
-                    
-                    <!-- Gestión de Productos -->
-                    <div class="panel-section" id="productos">
+                    <div class="panel-section" id="usuarios"><div class="usuarios-header"><h2>Gestión de Usuarios</h2><div class="usuarios-controles"><button type="button" id="btn-toggle-vista-usuarios" class="boton-panel" style="background:#6c757d">Vista Cards</button><button type="button" onclick="exportarSeccionCSV('usuarios')" class="boton-panel" style="background:#28a745">Exportar</button><button type="button" id="btn-nuevo-usuario" class="boton-panel">+ Nuevo Usuario</button></div></div><div id="usuarios-cards" style="display:none;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px;margin-bottom:20px"></div><div class="panel-table-container"><h3>Usuarios Registrados</h3><table id="lista-usuarios" class="panel-table"><thead><tr><th>ID</th><th>Nombre</th><th>Email</th><th>Rol</th><th>Acciones</th></tr></thead><tbody></tbody></table></div></div>
+<div class="panel-section" id="productos">
                         <!-- Mensaje de estado -->
                         <div id="mensaje-productos" class="mensaje-estado"></div>
                         
@@ -397,10 +333,7 @@
                     </div>
                     
                     <!-- Gestión de Pedidos -->
-                    <div class="panel-section" id="pedidos">
-                        <div class="productos-header">
-                            <h2>Gestión de pedidos</h2>
-                            <div class="productos-controles">
+                    <div class="panel-section" id="pedidos"><div class="pedidos-header"><h2>Gestión de Pedidos</h2><div class="pedidos-controles"><button type="button" onclick="exportarSeccionCSV('pedidos')" class="boton-panel" style="background:#28a745">Exportar</button><button type="button" id="btn-nuevo-pedido" class="boton-panel">+ Nuevo Pedido</button></div></div><div class="productos-controles">
                                 <button type="button" onclick="exportarSeccionCSV('usuarios')" class="boton-panel" style="background-color: #28a745;">
                                     <i class="fas fa-file-csv"></i> Exportar Planilla
                                 </button>
@@ -408,7 +341,7 @@
                         </div>
                         
 
-                        <form id="formulario-pedido" class="panel-form">
+                        <div id="formulario-pedido-container" style="display:none"><form id="formulario-pedido" class="panel-form">
                             <div class="form-row">
                                 <div class="form-group">
                                     <label for="nombre_cliente_pedido">Nombre del Cliente (o elegir registrado):</label>
@@ -465,8 +398,8 @@
                                     <input type="text" id="notas_pedido" placeholder="Ej: Mesa roble 160x80">
                                 </div>
                             </div>
-                            <button type="submit" class="boton-panel">Crear Pedido</button>
-                        </form>
+                            <div class="form-actions"><button type="submit" class="boton-panel">Crear Pedido</button> <button type="button" id="btn-cancelar-pedido" class="boton-panel" style="background:#6c757d">Cancelar</button></div>
+                        </form></div>
                         
 
                         <div class="panel-table-container">
@@ -495,19 +428,7 @@
                     </div>
                     
                     <!-- Gestión de Proveedores -->
-                    <div class="panel-section" id="proveedores">
-                        <div class="productos-header">
-                            <div class="proveedores-header"><h2>Gestión de Proveedores</h2><div class="proveedores-controles"><button type="button" onclick="exportarSeccionCSV('proveedores')" class="boton-panel" style="background:#28a745">Exportar</button><button type="button" id="btn-nuevo-proveedor" class="boton-panel">+ Nuevo Proveedor</button></div></div>
-                            <div class="productos-controles">
-                                <button type="button" onclick="exportarSeccionCSV('proveedores')" class="boton-panel" style="background-color: #28a745;">
-                                    <i class="fas fa-file-csv"></i> Exportar Planilla
-                                </button>
-                                <button type="button" onclick="toggleFormSeccion('form-proveedor-box')" class="boton-panel">
-                                    <i class="fas fa-plus"></i> Nuevo Proveedor
-                                </button>
-                            </div>
-                        </div>
-                        <div id="form-proveedor-box" style="display: none;">
+                    <div class="panel-section" id="proveedores"><div class="proveedores-header"><h2>Gestión de Proveedores</h2><div class="proveedores-controles"><button type="button" onclick="exportarSeccionCSV('proveedores')" class="boton-panel" style="background:#28a745">Exportar</button><button type="button" id="btn-nuevo-proveedor" class="boton-panel">+ Nuevo Proveedor</button></div></div><div id="form-proveedor-box" style="display: none;">
                             <!-- En #materiales-checkboxes agregá Mármol, Melamina y Herrajes -->
                         </div>                        
 
@@ -537,10 +458,6 @@
                                     <label for="direccion_proveedor">Dirección:</label>
                                     <input type="text" id="direccion_proveedor" name="direccion" required>
                                 </div>
-<div class="form-group">
-                                            <label for="notas_proveedor">Observaciones (precios, calidad, demoras):</label>
-                                            <input type="text" id="notas_proveedor" placeholder="Ej: Muy económico en placas MDF, entrega rápida">
-                                        </div>
                                 <div class="form-group">
                                     <label for="tipo_material">Tipo de Material:</label>
                                     <div class="form-group">
@@ -564,7 +481,10 @@
                                                 <option value="⭐⭐ Regular">⭐⭐ Regular</option>
                                             </select>
                                         </div>
-                                        
+                                        <div class="form-group">
+                                            <label for="notas_proveedor">Observaciones (precios, calidad, demoras):</label>
+                                            <input type="text" id="notas_proveedor" placeholder="Ej: Muy económico en placas MDF, entrega rápida">
+                                        </div>
                                     </div>
                                 </div>
                             </div>
