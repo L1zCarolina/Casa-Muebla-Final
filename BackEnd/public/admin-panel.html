@@ -168,7 +168,23 @@
                     </div>
                     
                     <!-- Gestión de Usuarios -->
-                    <div class="panel-section" id="usuarios"><div class="usuarios-header"><h2>Gestión de Usuarios</h2><div class="usuarios-controles"><button type="button" id="btn-toggle-vista-usuarios" class="boton-panel" style="background:#6c757d">Vista Cards</button><button type="button" onclick="exportarSeccionCSV('usuarios')" class="boton-panel" style="background:#28a745">Exportar</button><button type="button" id="btn-nuevo-usuario" class="boton-panel">+ Nuevo Usuario</button></div></div><div id="formulario-usuario-container" style="display:none"><form id="formulario-usuario" class="panel-form">
+                    <div class="panel-section" id="usuarios"><div class="usuarios-header"><div class="usuarios-controles"><button type="button" id="btn-toggle-vista-usuarios" class="boton-panel" style="background:#6c757d">Vista Cards</button><button type="button" onclick="exportarSeccionCSV('usuarios')" class="boton-panel" style="background:#28a745">Exportar</button><button type="button" id="btn-nuevo-usuario" class="boton-panel">+ Nuevo Usuario</button></div></div>
+                        <div class="productos-header">
+                            <h2>Gestión de Pedidos</h2>
+                            <div class="productos-controles">
+                                <button type="button" onclick="exportarSeccionCSV('pedidos')" class="boton-panel" style="background-color: #28a745;">
+                                    <i class="fas fa-file-csv"></i> Exportar Planilla
+                                </button>
+                                <button type="button" onclick="toggleFormSeccion('form-pedido-box')" class="boton-panel">
+                                    <i class="fas fa-plus"></i> Nuevo Pedido
+                                </button>
+                            </div>
+                        </div>
+                        <div id="form-pedido-box" style="display: none;">
+                            <!-- Acá adentro va <div id="formulario-pedido-container" style="display:none"><form id="formulario-pedido">  -->
+                        </div>                        
+                        
+                        <div id="formulario-usuario-container" style="display:none"><form id="formulario-usuario" class="panel-form">
                             
                                     </div>
                                 </div>
