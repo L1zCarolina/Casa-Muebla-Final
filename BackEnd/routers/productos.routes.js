@@ -13,10 +13,10 @@ router.get("/:id", controller.showProduct)
 
 //// METODOS ADMINISTRATIVOS (Protegidos) ////
 //// METODO POST  ////
-router.post("/", authMiddleware, upload.single("imagen_producto"), controller.storeProduct)
+router.post("/", authMiddleware, upload.array("imagen_producto", 10), controller.storeProduct)
 
 //// METODO PUT  ////
-router.put("/:id", authMiddleware, upload.single("imagen_producto"), controller.updateProduct)
+router.put("/:id", authMiddleware, upload.array("imagen_producto", 10), controller.updateProduct)
 
 //// METODO DELETE ////
 router.delete("/:id", authMiddleware, controller.destroyProduct)

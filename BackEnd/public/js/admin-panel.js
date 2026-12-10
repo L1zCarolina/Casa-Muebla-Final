@@ -131,17 +131,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }, 5000)
   }
 
-  function obtenerNombreCategoria(idCategoria) {
-    const categorias = {
-      1: "Sillas",
-      2: "Mesas",
-      3: "Muebles de sala",
-      4: "Muebles de comedor",
-      5: "Muebles de dormitorio",
-      6: "Muebles de oficina",
-    }
-    return categorias[idCategoria] || "Sin categoría"
-  }
+  function obtenerNombreCategoria(idCategoria,nombreCat){if(nombreCat)return nombreCat;const c={1:"Sillas",2:"Mesas",3:"Muebles de sala",4:"Muebles de comedor",5:"Muebles de dormitorio",6:"Muebles de oficina",7:"Muebles de cocina",8:"Muebles de baño",9:"Exterior / Jardín",10:"A medida / Otros"};return c[idCategoria]||"Sin categoría"}
 
   // ========== GESTIÓN DE PRODUCTOS ==========
 
@@ -282,7 +272,7 @@ document.addEventListener("DOMContentLoaded", () => {
               Stock: ${producto.stock}
             </span>
           </div>
-          <p class="producto-categoria">${obtenerNombreCategoria(producto.id_categoria)}</p>
+          <p class="producto-categoria">${obtenerNombreCategoria(producto.id_categoria,producto.nombre_categoria)}</p>
         </div>
         <div class="producto-acciones">
           <button class="btn-editar" onclick="editarProducto(${producto.id_producto})" title="Editar producto">
@@ -350,7 +340,7 @@ document.addEventListener("DOMContentLoaded", () => {
             ${producto.stock}
           </span>
         </td>
-        <td>${obtenerNombreCategoria(producto.id_categoria)}</td>
+        <td>${obtenerNombreCategoria(producto.id_categoria,producto.nombre_categoria)}</td>
         <td style="text-align: center;">
           <button class="btn-icon btn-editar" onclick="editarProducto(${producto.id_producto})" title="Editar producto">
             <i class="fas fa-edit"></i>
@@ -647,7 +637,7 @@ document.addEventListener("DOMContentLoaded", () => {
             Stock: producto.stock,
             "Estado Stock": stockStatus,
             "Color Stock": stockColor,
-            Categoría: obtenerNombreCategoria(producto.id_categoria),
+            Categoría: obtenerNombreCategoria(producto.id_categoria,producto.nombre_categoria),
             "Tiene Imagen": producto.imagen_producto ? "Sí" : "No",
             "Fecha Creación": producto.fecha_creacion ? new Date(producto.fecha_creacion).toLocaleDateString() : "N/A",
             Activo: producto.activo ? "Sí" : "No",
@@ -839,22 +829,7 @@ document.addEventListener("DOMContentLoaded", () => {
       imagenInput.addEventListener("change", function () {
         imagenPreview.innerHTML = ""
 
-        const file = this.files[0]
-        if (file) {
-          if (file.size > 5 * 1024 * 1024) {
-            alert("La imagen supera los 5MB. Por favor, elige una más liviana.")
-            this.value = ""
-            return
-          }
-
-          const img = document.createElement("img")
-          img.src = URL.createObjectURL(file)
-          img.style.maxWidth = "150px"
-          img.style.borderRadius = "5px"
-          img.style.border = "2px solid #ddd"
-          img.onload = () => URL.revokeObjectURL(img.src)
-          imagenPreview.appendChild(img)
-        }
+        Array.from(this.files).forEach(file=>{if(file.size>5*1024*1024){alert("Una imagen supera los 5MB");return;}const img=document.createElement("img");img.src=URL.createObjectURL(file);img.style.cssText="width:85px;height:85px;object-fit:cover;border-radius:6px;border:2px solid #ddd;margin:4px;";img.onload=()=>URL.revokeObjectURL(img.src);imagenPreview.appendChild(img);});
       })
     }
   }

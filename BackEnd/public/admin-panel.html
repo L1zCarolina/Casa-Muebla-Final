@@ -277,9 +277,7 @@
                                         <option value="7">Muebles de cocina</option>
                                         <option value="8">Muebles de baño</option>
                                         <option value="9">Exterior / Otros</option>
-                                        <option value="10">A medida / Otros</option>
-                                    </select>
-                                    </div>
+                                        <option value="10">A medida / Otros</option></select><div id="nueva_categoria_container" style="display:none;margin-top:8px;"><input type="text" id="nueva_categoria" name="nueva_categoria" placeholder="Nombre de la nueva categoría..."></div></div>
                                 </div>
                         
                                 <div class="form-group">
@@ -294,7 +292,7 @@
                                     </div>
                                     <div class="form-group">
                                         <label for="stock">Disponibilidad / Stock <span class="required">*</span></label>
-                                    <select id="stock" name="stock" required>
+                                    <select id="stock" name="stock" required><option value="">Seleccionar disponibilidad...</option>
                                         <option value="15">En stock (Disponible)</option>
                                         <option value="5">A pedido / Fabricación (Consultar)</option>
                                         <option value="0">Sin stock</option>
@@ -304,7 +302,7 @@
                                 
                                 <div class="form-group">
                                     <label for="imagen_producto">Imagen del Producto</label>
-                                    <input type="file" id="imagen_producto" name="imagen_producto" accept="image/*">
+                                    <input type="file" id="imagen_producto" name="imagen_producto" accept="image/*" multiple>
                                     <span class="info-text">Formatos permitidos: JPG, JPEG, PNG. Tamaño máximo: 5MB</span>
                                 </div>
                                 
