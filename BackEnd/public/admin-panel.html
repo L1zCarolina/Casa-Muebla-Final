@@ -169,19 +169,7 @@
                     </div>
                     
                     <!-- Gestión de Usuarios -->
-                    <div class="panel-section" id="usuarios">
-                        <div class="productos-header">
-                            <h2>Gestión de Pedidos</h2>
-                            <div class="productos-controles">
-                                <button type="button" onclick="exportarSeccionCSV('pedidos')" class="boton-panel" style="background-color: #28a745;">
-                                    <i class="fas fa-file-csv"></i> Exportar Planilla
-                                </button>
-                                <button type="button" onclick="toggleFormSeccion('form-pedido-box')" class="boton-panel">
-                                    <i class="fas fa-plus"></i> Nuevo Pedido
-                                </button>
-                            </div>
-                        </div>
-                        <div id="form-pedido-box" style="display: none;">
+                    <div class="panel-section" id="usuarios"><div class="productos-header"><h2>Gestión de Usuarios</h2><div class="productos-controles"><button type="button" onclick="exportarSeccionCSV('usuarios')" class="boton-panel" style="background-color: #28a745;"><i class="fas fa-file-csv"></i> Exportar Planilla</button></div></div>
                             <!-- Acá adentro va <form id="formulario-pedido">  -->
                         </div>                        
                         
@@ -209,10 +197,10 @@
                                     <option value="admin">Administrador</option>
                                     <option value="empleado">Empleado</option>
                                 </select>
-                            </div>
+                            </div><div class="form-group"><label for="foto_usuario">Foto de Perfil (opcional):</label><input type="file" id="foto_usuario" name="foto_perfil" accept="image/*"></div>
                             <button type="submit" class="boton-panel">Registrar Usuario</button> <button type="button" id="btn-cancelar-usuario" class="boton-panel" style="background:#6c757d;">Cancelar</button></form></div><div id="usuarios-cards" style="display:none;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px;margin-bottom:20px;"></div>
                         <div class="panel-table-container">
-                            <h3>Usuarios Registrados</h3><div style="display:flex;gap:10px;margin:10px 0;flex-wrap:wrap;"><input type="text" id="buscar-usuario" placeholder="Buscar por nombre o email..." oninput="filtrarUsuarios()" style="flex:1;min-width:200px;padding:8px;border:1px solid #ddd;border-radius:6px;"><select id="filtro-rol-usuario" onchange="filtrarUsuarios()" style="padding:8px;border:1px solid #ddd;border-radius:6px;"><option value="">Todos los roles</option><option value="admin">Admin</option><option value="empleado">Empleado</option><option value="cliente">Cliente</option></select><button type="button" id="btn-eliminar-usuarios-sel" class="boton-panel" style="background:#dc3545;display:none;" onclick="eliminarUsuariosSeleccionados()"><i class="fas fa-trash"></i> Eliminar Seleccionados</button></div>
+                            <h3>Usuarios Registrados</h3><div style="display:flex;gap:10px;margin:12px 0;align-items:center;"><input type="text" id="buscar-usuario" placeholder="Buscar por nombre o email..." oninput="filtrarUsuarios()" style="flex:2;padding:9px;border:1px solid #ddd;border-radius:6px;"><select id="filtro-rol-usuario" onchange="filtrarUsuarios()" style="flex:1;padding:9px;border:1px solid #ddd;border-radius:6px;"><option value="">Todos los roles</option><option value="admin">Admin</option><option value="empleado">Empleado</option><option value="cliente">Cliente</option></select><button type="button" id="btn-eliminar-usuarios-sel" class="boton-panel" style="background:#dc3545;display:none;white-space:nowrap;" onclick="eliminarUsuariosSeleccionados()"><i class="fas fa-trash"></i> Eliminar</button><button type="button" id="btn-cancelar-usuarios-sel" class="boton-panel" style="background:#6c757d;display:none;white-space:nowrap;" onclick="cancelarSelUsuarios()">Cancelar</button></div>
                             <div id="lista-usuarios" class="panel-table">
                                 <table>
                                     <thead>
