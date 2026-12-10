@@ -212,7 +212,7 @@
                             </div>
                             <button type="submit" class="boton-panel">Registrar Usuario</button> <button type="button" id="btn-cancelar-usuario" class="boton-panel" style="background:#6c757d;">Cancelar</button></form></div><div id="usuarios-cards" style="display:none;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px;margin-bottom:20px;"></div>
                         <div class="panel-table-container">
-                            <h3>Usuarios Registrados</h3>
+                            <h3>Usuarios Registrados</h3><div style="display:flex;gap:10px;margin:10px 0;flex-wrap:wrap;"><input type="text" id="buscar-usuario" placeholder="Buscar por nombre o email..." oninput="filtrarUsuarios()" style="flex:1;min-width:200px;padding:8px;border:1px solid #ddd;border-radius:6px;"><select id="filtro-rol-usuario" onchange="filtrarUsuarios()" style="padding:8px;border:1px solid #ddd;border-radius:6px;"><option value="">Todos los roles</option><option value="admin">Admin</option><option value="empleado">Empleado</option><option value="cliente">Cliente</option></select><button type="button" id="btn-eliminar-usuarios-sel" class="boton-panel" style="background:#dc3545;display:none;" onclick="eliminarUsuariosSeleccionados()"><i class="fas fa-trash"></i> Eliminar Seleccionados</button></div>
                             <div id="lista-usuarios" class="panel-table">
                                 <table>
                                     <thead>
