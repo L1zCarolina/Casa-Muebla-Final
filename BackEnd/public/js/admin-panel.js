@@ -894,7 +894,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 <img src="${fotoU}" onerror="this.src='./images/logo sin fondo.png'" style="width:76px;height:76px;border-radius:50%;object-fit:cover;border:3px solid #d96b27;margin-bottom:10px;">
                 <h4 style="margin:4px 0;color:#222;">${u.nombre_usuario}</h4>
                 <p style="margin:2px 0;font-size:13px;color:#666;">${u.email_usuario}</p>
-                <span style="display:inline-block;margin-top:8px;padding:3px 10px;border-radius:12px;font-size:12px;font-weight:bold;background:#fff3e0;color:#d96b27;text-transform:uppercase;">${u.rol}</span>
+                <span style="display:inline-block;margin-top:8px;padding:3px 10px;border-radius:12px;font-size:12px;font-weight:bold;background:#fff3e0;color:#d96b27;text-transform:uppercase;">${u.rol}</span><div style="margin-top:12px;display:flex;justify-content:center;gap:8px;"><button class="btn-editar" onclick="editarUsuario(${u.id_usuario})"><i class="fas fa-edit"></i> Editar</button><button class="btn-eliminar" onclick="eliminarUsuario(${u.id_usuario})"><i class="fas fa-trash"></i> Eliminar</button></div>
               </div>`;
           }
         })
@@ -904,45 +904,8 @@ document.addEventListener("DOMContentLoaded", () => {
       })
   }
 
-  function guardarUsuario(e) {
-    e.preventDefault()
-    const form = e.target
-    const btnSubmit = form.querySelector('button[type="submit"]')
-    const textoOriginal = btnSubmit.innerHTML
-    btnSubmit.disabled = true
-    btnSubmit.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Guardando...'
-
-    const usuarioData = {
-      nombre_usuario: document.getElementById("nombre_usuario").value.trim(),
-      email_usuario: document.getElementById("email_usuario").value.trim(),
-      password: document.getElementById("password_usuario").value,
-      rol: document.getElementById("rol_usuario").value,
-    }
-
-    fetch(API_URL + "/usuarios", {
-      method: "POST",
-      headers: getAuthHeader(),
-      body: JSON.stringify(usuarioData),
-    })
-      .then(async (res) => {
-        const data = await res.json().catch(() => ({}))
-        if (!res.ok) throw new Error(data.error || data.message || "Error al registrar usuario")
-        return data
-      })
-      .then(() => {
-        alert("✅ Usuario registrado exitosamente")
-        form.reset()
-        cargarUsuarios()
-      })
-      .catch((error) => {
-        console.error("Error:", error)
-        alert("❌ " + error.message)
-      })
-      .finally(() => {
-        btnSubmit.disabled = false
-        btnSubmit.innerHTML = textoOriginal
-      })
-  }
+  window.editarUsuario=(id)=>{const u=usuariosCache.find(x=>x.id_usuario===id);if(!u)return;const f=document.getElementById("formulario-usuario");f.dataset.editId=id;document.getElementById("nombre_usuario").value=u.nombre_usuario;document.getElementById("email_usuario").value=u.email_usuario;const p=document.getElementById("password_usuario");p.value="";p.removeAttribute("required");p.placeholder="Dejar vacio para mantener";document.getElementById("rol_usuario").value=u.rol;const t=document.getElementById("titulo-form-usuario");if(t)t.textContent="Editar Usuario #"+id;const b=document.getElementById("formulario-usuario-container");if(b)b.style.display="block";};
+  function guardarUsuario(e){e.preventDefault();const f=e.target,id=f.dataset.editId,btn=f.querySelector("button[type=submit]"),orig=btn.innerHTML;btn.disabled=true;const d={nombre_usuario:document.getElementById("nombre_usuario").value.trim(),email_usuario:document.getElementById("email_usuario").value.trim(),rol:document.getElementById("rol_usuario").value};const pass=document.getElementById("password_usuario").value;if(pass&&pass.trim()!=="")d.password=pass;fetch(API_URL+"/usuarios"+(id?"/"+id:""),{method:id?"PATCH":"POST",headers:getAuthHeader(),body:JSON.stringify(d)}).then(async r=>{const res=await r.json().catch(()=>({}));if(!r.ok)throw new Error(res.error||res.message||"Error");return res;}).then(()=>{alert(id?"Usuario actualizado":"Usuario registrado");f.reset();delete f.dataset.editId;const b=document.getElementById("formulario-usuario-container");if(b)b.style.display="none";cargarUsuarios();}).catch(err=>alert(err.message)).finally(()=>{btn.disabled=false;btn.innerHTML=orig;});}
 
   window.eliminarUsuario = (id) => {
     if (!confirm("¿Estás seguro de eliminar este usuario?")) return

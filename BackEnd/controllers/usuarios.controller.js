@@ -300,7 +300,7 @@ const updatePartialUser = (req, res) => {
   if (!esAdmin(req, res)) return;
 
   const { id_usuario } = req.params;
-  const { nombre_usuario, email_usuario, rol, activo } = req.body;
+  const { nombre_usuario, email_usuario, password, rol, activo } = req.body;
   const foto_perfil = req.file ? (req.file.path && req.file.path.startsWith("http") ? req.file.path : (req.file.path && req.file.path.startsWith("http") ? req.file.path : req.file.filename)) : null;
 
   // Construcción dinámica de campos para simular PATCH correctamente
@@ -311,6 +311,7 @@ const updatePartialUser = (req, res) => {
   if (email_usuario) { queryParts.push("email_usuario=?"); values.push(email_usuario); }
   if (foto_perfil) { queryParts.push("foto_perfil=?"); values.push(foto_perfil); }
   if (rol) { queryParts.push("rol=?"); values.push(rol); }
+  if (password && password.trim() !== "") { queryParts.push("password=?"); values.push(bcrypt.hashSync(password, 10)); }
   if (activo !== undefined) { queryParts.push("activo=?"); values.push(activo); }
 
   if (queryParts.length === 0) return res.status(400).json({ error: "No hay campos para actualizar" });
