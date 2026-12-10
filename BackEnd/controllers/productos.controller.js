@@ -73,8 +73,8 @@
             return res.status(409).json({ error: "Ya existe un producto con ese nombre." });
         }
 
-        const sql =
-            "INSERT INTO productos (nombre_producto, descripcion_producto, precio, stock, id_categoria, imagen_producto) VALUES (?,?,?,?,?,?)";
+        db.query("INSERT IGNORE INTO categorias (id_categoria, nombre_categoria) VALUES (1,'Sillas'),(2,'Mesas'),(3,'Muebles de sala'),(4,'Muebles de comedor'),(5,'Muebles de dormitorio'),(6,'Muebles de oficina'),(7,'Muebles de cocina'),(8,'Muebles de baño'),(9,'Exterior / Jardín'),(10,'A medida / Otros')", () => {
+        const sql = "INSERT INTO productos (nombre_producto, descripcion_producto, precio, stock, id_categoria, imagen_producto) VALUES (?,?,?,?,?,?)";
 
         db.query(
             sql,
@@ -83,7 +83,7 @@
             if (error) {
                 console.error("Error al crear producto:", error);
                 return res.status(500).json({
-                error: "ERROR: No se pudo agregar el producto",
+                error: "ERROR: " + (error.sqlMessage || error.message || "No se pudo agregar el producto"),
                 });
             }
 
@@ -106,6 +106,7 @@
             });
             }
         );
+        });
         });
     };
 
