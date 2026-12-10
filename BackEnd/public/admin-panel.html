@@ -169,21 +169,17 @@
                     </div>
                     
                     <!-- Gestión de Usuarios -->
-                    <div class="panel-section" id="usuarios"><div class="productos-header"><h2>Gestión de Usuarios</h2><div class="productos-controles"><button type="button" onclick="exportarSeccionCSV('usuarios')" class="boton-panel" style="background-color: #28a745;"><i class="fas fa-file-csv"></i> Exportar Planilla</button></div></div>
-                            <!-- Acá adentro va <form id="formulario-pedido">  -->
-                        </div>                        
-                        
-                        <div style="display:flex;gap:10px;margin-bottom:15px;"><button type="button" id="btn-toggle-vista-usuarios" class="boton-panel"><i class="fas fa-th-large"></i> Vista Cards</button><button type="button" id="btn-nuevo-usuario" class="boton-panel"><i class="fas fa-plus"></i> Nuevo Usuario</button></div><div id="formulario-usuario-container" style="display:none;background:#f9f9f9;padding:20px;border-radius:8px;margin-bottom:20px;border:1px solid #ddd;"><h3 id="titulo-form-usuario">Nuevo Usuario</h3><form id="formulario-usuario" class="panel-form">
+                    <div class="panel-section" id="usuarios"><div class="productos-header"><h2>Gestión de Usuarios</h2><div class="productos-controles" style="display:flex;gap:10px;flex-wrap:wrap;"><button type="button" id="btn-toggle-vista-usuarios" onclick="toggleVistaUsuarios()" class="boton-panel"><i class="fas fa-th-large"></i> Vista Cards</button><button type="button" id="btn-nuevo-usuario" onclick="abrirNuevoUsuario()" class="boton-panel"><i class="fas fa-plus"></i> Nuevo Usuario</button><button type="button" onclick="exportarSeccionCSV('usuarios')" class="boton-panel" style="background-color:#28a745;"><i class="fas fa-file-csv"></i> Exportar Planilla</button></div></div><div id="formulario-usuario-container" style="display:none;background:#f9f9f9;padding:22px;border-radius:8px;margin-bottom:20px;border:1px solid #ddd;"><h3 id="titulo-form-usuario" style="font-size:1.4rem;color:#d96b27;margin:0 0 18px 0;">Nuevo Usuario</h3><form id="formulario-usuario" class="panel-form">
                             <div class="form-group">
-                                <label for="nombre_usuario">Nombre de Usuario:</label>
+                                <label for="nombre_usuario">Nombre de Usuario <span style="color:red;">*</span>:</label>
                                 <input type="text" id="nombre_usuario" name="nombre_usuario" required>
                             </div>
                             <div class="form-group">
-                                <label for="email_usuario">Email:</label>
+                                <label for="email_usuario">Email <span style="color:red;">*</span>:</label>
                                 <input type="email" id="email_usuario" name="email_usuario" required>
                             </div>
                             <div class="form-group">
-                                <label for="password_usuario">Contraseña (mín. 8 caracteres, 1 mayúscula y 1 número):</label>
+                                <label for="password_usuario">Contraseña <span id="req-pass-usuario" style="color:red;">*</span> (mín. 8 caracteres, 1 mayúscula y 1 número):</label>
                                 <div style="position: relative; display: flex; align-items: center;">
                                     <input type="password" id="password_usuario" name="password_usuario" required style="width: 100%; padding-right: 40px;">
                                     <button type="button" id="toggle-pass-usuario" style="position: absolute; right: 10px; background: none; border: none; cursor: pointer; color: #666;">
@@ -192,24 +188,20 @@
                                 </div>
                             </div>
                             <div class="form-group">
-                                <label for="rol_usuario">Rol:</label>
+                                <label for="rol_usuario">Rol <span style="color:red;">*</span>:</label>
                                 <select id="rol_usuario" name="rol_usuario" required>
                                     <option value="admin">Administrador</option>
                                     <option value="empleado">Empleado</option>
                                 </select>
                             </div><div class="form-group"><label for="foto_usuario">Foto de Perfil (opcional):</label><input type="file" id="foto_usuario" name="foto_perfil" accept="image/*"></div>
-                            <button type="submit" class="boton-panel">Registrar Usuario</button> <button type="button" id="btn-cancelar-usuario" class="boton-panel" style="background:#6c757d;">Cancelar</button></form></div><div id="usuarios-cards" style="display:none;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px;margin-bottom:20px;"></div>
+                            <button type="submit" class="boton-panel"><div style="display:flex;gap:10px;margin-top:15px;"><button type="submit" class="boton-panel" style="flex:1;">Registrar Usuario</button><button type="button" id="btn-cancelar-usuario" onclick="cerrarFormUsuario()" class="boton-panel" style="flex:1;background:#6c757d;">Cancelar</button></div></form></div><div id="usuarios-cards" style="display:none;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px;margin-bottom:20px;"></div>
                         <div class="panel-table-container">
-                            <h3>Usuarios Registrados</h3><div style="display:flex;gap:10px;margin:12px 0;align-items:center;"><input type="text" id="buscar-usuario" placeholder="Buscar por nombre o email..." oninput="filtrarUsuarios()" style="flex:2;padding:9px;border:1px solid #ddd;border-radius:6px;"><select id="filtro-rol-usuario" onchange="filtrarUsuarios()" style="flex:1;padding:9px;border:1px solid #ddd;border-radius:6px;"><option value="">Todos los roles</option><option value="admin">Admin</option><option value="empleado">Empleado</option><option value="cliente">Cliente</option></select><button type="button" id="btn-eliminar-usuarios-sel" class="boton-panel" style="background:#dc3545;display:none;white-space:nowrap;" onclick="eliminarUsuariosSeleccionados()"><i class="fas fa-trash"></i> Eliminar</button><button type="button" id="btn-cancelar-usuarios-sel" class="boton-panel" style="background:#6c757d;display:none;white-space:nowrap;" onclick="cancelarSelUsuarios()">Cancelar</button></div>
+                            <h3 style="font-size:1.35rem;color:#d96b27;margin:18px 0 12px 0;">Usuarios Registrados</h3><div style="display:flex;gap:10px;margin:12px 0;align-items:center;"><input type="text" id="buscar-usuario" placeholder="Buscar por nombre o email..." oninput="filtrarUsuarios()" style="flex:2;padding:9px;border:1px solid #ddd;border-radius:6px;"><select id="filtro-rol-usuario" onchange="filtrarUsuarios()" style="flex:1;padding:9px;border:1px solid #ddd;border-radius:6px;"><option value="">Todos los roles</option><option value="admin">Admin</option><option value="empleado">Empleado</option><option value="cliente">Cliente</option></select><button type="button" id="btn-eliminar-usuarios-sel" class="boton-panel" style="background:#dc3545;display:none;white-space:nowrap;" onclick="eliminarUsuariosSeleccionados()"><i class="fas fa-trash"></i> Eliminar</button><button type="button" id="btn-cancelar-usuarios-sel" class="boton-panel" style="background:#6c757d;display:none;white-space:nowrap;" onclick="cancelarSelUsuarios()">Cancelar</button></div>
                             <div id="lista-usuarios" class="panel-table">
                                 <table>
                                     <thead>
                                         <tr>
-                                            <th>ID</th>
-                                            <th>Nombre</th>
-                                            <th>Email</th>
-                                            <th>Rol</th>
-                                            <th>Acciones</th>
+                                            <th>ID</th><th>Foto</th><th>Nombre</th><th>Email</th><th>Rol</th><th>Acciones</th>
                                         </tr>
                                     </thead>
                                     <tbody>
