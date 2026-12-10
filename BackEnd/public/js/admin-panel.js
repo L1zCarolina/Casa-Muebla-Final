@@ -1566,3 +1566,6 @@ function configurarPerfilAdmin() {
   inicializarPanel();
   configurarBotonesModulos();
 });
+
+window.edicionRapidaProducto=(id,campo,td)=>{if(td.querySelector("input"))return;const val=td.innerText.trim();td.innerHTML=`<input type="text" value="${val.replace(/"/g,'&quot;')}" style="width:100%;padding:4px;border:1px solid #d96b27;border-radius:4px;">`;const inp=td.querySelector("input");inp.focus();const guardar=()=>{const nv=inp.value.trim();if(!nv||nv===val){td.innerText=val;return;}const fd=new FormData();fd.append(campo,nv);fetch(`${API_URL}/productos/${id}`,{method:"PUT",headers:getAuthHeader(),body:fd}).then(r=>r.ok?cargarProductos():alert("Error al actualizar"))};inp.onblur=guardar;inp.onkeydown=e=>{if(e.key==="Enter")inp.blur();if(e.key==="Escape")td.innerText=val;}};
+document.addEventListener("change",e=>{if(e.target&&e.target.id==="categoria"){let b=document.getElementById("nueva_categoria_container");if(!b){b=document.createElement("div");b.id="nueva_categoria_container";b.style.marginTop="8px";b.innerHTML=`<input type="text" id="nueva_categoria" name="nueva_categoria" placeholder="Escribe el nombre de la nueva categoría..." style="width:100%;padding:8px;border:1px solid #d96b27;border-radius:6px;">`;e.target.parentNode.appendChild(b);}b.style.display=e.target.value==="10"?"block":"none";}});

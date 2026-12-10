@@ -250,9 +250,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
     // Muestra la insignia SOLO si hay madera registrada para el producto
-    const badgeMaderaHTML = (producto.madera && producto.madera.trim() !== "") 
-      ? `<span class="badge-madera">${producto.madera}</span>` 
-      : "";
+    const st=Number(producto.stock??15);const badgeStock=st>10?`<span style="position:absolute;top:10px;right:10px;background:#2e7d32;color:#fff;padding:4px 10px;border-radius:12px;font-size:12px;font-weight:600;z-index:2;">En stock</span>`:(st>0?`<span style="position:absolute;top:10px;right:10px;background:#ed6c02;color:#fff;padding:4px 10px;border-radius:12px;font-size:12px;font-weight:600;z-index:2;">A pedido / Fabricación</span>`:`<span style="position:absolute;top:10px;right:10px;background:#c62828;color:#fff;padding:4px 10px;border-radius:12px;font-size:12px;font-weight:600;z-index:2;">Sin stock</span>`);const badgeMaderaHTML=(producto.madera&&producto.madera.trim()!=="")?`<span class="badge-madera">${producto.madera}</span>${badgeStock}`:badgeStock;
 
     card.innerHTML = `
       <div class="producto-imagen">
@@ -298,7 +296,7 @@ document.addEventListener("DOMContentLoaded", () => {
       : "./images/logo sin fondo.png";
 
 
-    modalImg.src = imagenSrc;
+    modalImg.src=imagenSrc;const thumbs=document.getElementById("modal-galeria-thumbs");if(thumbs){const lista=(Array.isArray(producto.imagenes)&&producto.imagenes.length)?producto.imagenes.map(i=>i.url_imagen.startsWith("http")?i.url_imagen:`/uploads/${i.url_imagen}`):(tieneImagen?[imagenSrc]:[]);thumbs.innerHTML=lista.length>1?lista.map(u=>`<img src="${u}" style="width:58px;height:58px;object-fit:cover;border-radius:6px;cursor:pointer;border:2px solid #d96b27;" onclick="document.getElementById('modal-img').src='${u}'">`).join(""):"";}
     modalImg.onerror = function() {
       this.onerror = null;
       this.src = './images/logo sin fondo.png';
