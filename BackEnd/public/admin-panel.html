@@ -5,13 +5,14 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <!-- Enlace a la hoja de estilos CSS -->
     <link rel="stylesheet" href="./css/estilos.css">
+    <link rel="stylesheet" href="./css/productos-admin.css">
+
     <!-- Enlace a la biblioteca de iconos de FontAwesome -->
     <script src="https://kit.fontawesome.com/c499d04190.js" crossorigin="anonymous"></script>
 
     <!-- Boxicons CSS -->
     <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
     <title>Casa Muebla Carpintería - Panel de Administración</title>
-<style>.usuarios-header,.pedidos-header,.proveedores-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;flex-wrap:wrap;gap:12px}.usuarios-controles,.pedidos-controles,.proveedores-controles{display:flex;gap:8px;flex-wrap:wrap}.usuarios-controles .boton-panel,.pedidos-controles .boton-panel,.proveedores-controles .boton-panel{padding:7px 12px;font-size:13px;width:auto}.acciones-celda{display:flex;gap:6px;align-items:center;justify-content:center}.metodos-pago-grid{display:flex;flex-wrap:wrap;gap:10px;padding:6px 0}.metodos-pago-grid label{display:flex;align-items:center;gap:5px;font-weight:400;margin:0}.pending-list li,.activity-list li{cursor:pointer;padding:6px;border-radius:6px}.pending-list li:hover,.activity-list li:hover{background:#fff3e0}</style>
 </head>
 <body>
     <header>
@@ -168,8 +169,72 @@
                     </div>
                     
                     <!-- Gestión de Usuarios -->
-                    <div class="panel-section" id="usuarios"><div class="usuarios-header"><h2>Gestión de Usuarios</h2><div class="usuarios-controles"><button type="button" id="btn-toggle-vista-usuarios" class="boton-panel" style="background:#6c757d">Vista Cards</button><button type="button" onclick="exportarSeccionCSV('usuarios')" class="boton-panel" style="background:#28a745">Exportar</button><button type="button" id="btn-nuevo-usuario" class="boton-panel">+ Nuevo Usuario</button></div></div><div id="usuarios-cards" style="display:none;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px;margin-bottom:20px"></div><div class="panel-table-container"><h3>Usuarios Registrados</h3><table id="lista-usuarios" class="panel-table"><thead><tr><th>ID</th><th>Nombre</th><th>Email</th><th>Rol</th><th>Acciones</th></tr></thead><tbody></tbody></table></div></div>
-<div class="panel-section" id="productos">
+                    <div class="panel-section" id="usuarios">
+                        <div class="productos-header">
+                            <h2>Gestión de Pedidos</h2>
+                            <div class="productos-controles">
+                                <button type="button" onclick="exportarSeccionCSV('pedidos')" class="boton-panel" style="background-color: #28a745;">
+                                    <i class="fas fa-file-csv"></i> Exportar Planilla
+                                </button>
+                                <button type="button" onclick="toggleFormSeccion('form-pedido-box')" class="boton-panel">
+                                    <i class="fas fa-plus"></i> Nuevo Pedido
+                                </button>
+                            </div>
+                        </div>
+                        <div id="form-pedido-box" style="display: none;">
+                            <!-- Acá adentro va <form id="formulario-pedido">  -->
+                        </div>                        
+                        
+                        <form id="formulario-usuario" class="panel-form">
+                            <div class="form-group">
+                                <label for="nombre_usuario">Nombre de Usuario:</label>
+                                <input type="text" id="nombre_usuario" name="nombre_usuario" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="email_usuario">Email:</label>
+                                <input type="email" id="email_usuario" name="email_usuario" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="password_usuario">Contraseña (mín. 8 caracteres, 1 mayúscula y 1 número):</label>
+                                <div style="position: relative; display: flex; align-items: center;">
+                                    <input type="password" id="password_usuario" name="password_usuario" required style="width: 100%; padding-right: 40px;">
+                                    <button type="button" id="toggle-pass-usuario" style="position: absolute; right: 10px; background: none; border: none; cursor: pointer; color: #666;">
+                                        <i class="fas fa-eye"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label for="rol_usuario">Rol:</label>
+                                <select id="rol_usuario" name="rol_usuario" required>
+                                    <option value="admin">Administrador</option>
+                                    <option value="empleado">Empleado</option>
+                                </select>
+                            </div>
+                            <button type="submit" class="boton-panel">Registrar Usuario</button>
+                        </form>
+                        <div class="panel-table-container">
+                            <h3>Usuarios Registrados</h3>
+                            <div id="lista-usuarios" class="panel-table">
+                                <table>
+                                    <thead>
+                                        <tr>
+                                            <th>ID</th>
+                                            <th>Nombre</th>
+                                            <th>Email</th>
+                                            <th>Rol</th>
+                                            <th>Acciones</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <!-- Los datos se cargarán dinámicamente -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Gestión de Productos -->
+                    <div class="panel-section" id="productos">
                         <!-- Mensaje de estado -->
                         <div id="mensaje-productos" class="mensaje-estado"></div>
                         
@@ -333,7 +398,10 @@
                     </div>
                     
                     <!-- Gestión de Pedidos -->
-                    <div class="panel-section" id="pedidos"><div class="pedidos-header"><h2>Gestión de Pedidos</h2><div class="pedidos-controles"><button type="button" onclick="exportarSeccionCSV('pedidos')" class="boton-panel" style="background:#28a745">Exportar</button><button type="button" id="btn-nuevo-pedido" class="boton-panel">+ Nuevo Pedido</button></div></div><div class="productos-controles">
+                    <div class="panel-section" id="pedidos">
+                        <div class="productos-header">
+                            <h2>Gestión de pedidos</h2>
+                            <div class="productos-controles">
                                 <button type="button" onclick="exportarSeccionCSV('usuarios')" class="boton-panel" style="background-color: #28a745;">
                                     <i class="fas fa-file-csv"></i> Exportar Planilla
                                 </button>
@@ -341,7 +409,7 @@
                         </div>
                         
 
-                        <div id="formulario-pedido-container" style="display:none"><form id="formulario-pedido" class="panel-form">
+                        <form id="formulario-pedido" class="panel-form">
                             <div class="form-row">
                                 <div class="form-group">
                                     <label for="nombre_cliente_pedido">Nombre del Cliente (o elegir registrado):</label>
@@ -366,11 +434,21 @@
                             <div class="form-row">
                                 <div class="form-group">
                                     <label for="metodo_pago">Método de Pago:</label>
-                                    <div id="metodos-pago-checkboxes" class="metodos-pago-grid"><label><input type="checkbox" value="Efectivo"> Efectivo</label><label><input type="checkbox" value="Transferencia"> Transferencia</label><label><input type="checkbox" value="Mercado Pago"> Mercado Pago</label><label><input type="checkbox" value="Tarjeta"> Tarjeta</label></div>
+                                    <select id="metodo_pago" name="metodo_pago" required>
+                                        <option value="Mercado Pago">Mercado Pago</option>
+                                        <option value="Transferencia">Transferencia</option>
+                                        <option value="Efectivo">Efectivo</option>
+                                        <option value="Tarjeta">Tarjeta</option>
+                                    </select>
                                 </div>
                                 <div class="form-group">
                                     <label for="modalidad_pago">Modalidad de Pago:</label>
-                                    <select id="modalidad_pago" name="modalidad_pago"><option value="Pago total adelantado">Pago total adelantado</option><option value="Seña (50%) + Saldo">Seña (50%) + Saldo</option><option value="En cuotas">En cuotas</option><option value="Contra entrega">Contra entrega</option></select><div id="sena-box" style="display:none;margin-top:8px;gap:8px;grid-template-columns:1fr 1fr"><input type="number" id="monto_sena" min="0" step="0.01" placeholder="Seña ($)"><input type="number" id="monto_saldo" min="0" step="0.01" placeholder="Falta ($)" readonly></div>
+                                    <select id="modalidad_pago" required>
+                                        <option value="Seña (50%) + Saldo">Dejó seña (50%)</option>
+                                        <option value="En cuotas">En cuotas</option>
+                                        <option value="Pago total al finalizar">Pago total al finalizar</option>
+                                        <option value="Pago total adelantado">Pago total adelantado</option>
+                                    </select>
                                 </div>
                             </div>
                             <div class="form-row">
@@ -398,20 +476,53 @@
                                     <input type="text" id="notas_pedido" placeholder="Ej: Mesa roble 160x80">
                                 </div>
                             </div>
-                            <div class="form-actions"><button type="submit" class="boton-panel">Crear Pedido</button> <button type="button" id="btn-cancelar-pedido" class="boton-panel" style="background:#6c757d">Cancelar</button></div>
-                        </form></div>
+                            <button type="submit" class="boton-panel">Crear Pedido</button>
+                        </form>
                         
 
-                        
+                        <div class="panel-table-container">
+                            <h3>Pedidos Registrados</h3>
+                            <div id="lista-pedidos" class="panel-table">
+                                <table>
+                                    <thead>
+                                        <tr>
+                                            <th>ID</th>
+                                            <th>Cliente</th>
+                                            <th>Empleados</th>
+                                            <th>Inicio / Entrega</th>
+                                            <th>Pago y Modalidad</th>
+                                            <th>Estado</th>
+                                            <th>Total</th>
+                                            <th>Acciones</th>
+                                        </tr>
+                                    </thead>
+                                    
+                                    <tbody>
+                                        <!-- Los datos se cargarán dinámicamente -->
+                                    </tbody>
+                                </table>
+                            </div>
                         </div>
                     </div>
                     
                     <!-- Gestión de Proveedores -->
-                    <div class="panel-section" id="proveedores"><div class="proveedores-header"><h2>Gestión de Proveedores</h2><div class="proveedores-controles"><button type="button" onclick="exportarSeccionCSV('proveedores')" class="boton-panel" style="background:#28a745">Exportar</button><button type="button" id="btn-nuevo-proveedor" class="boton-panel">+ Nuevo Proveedor</button></div></div><div id="form-proveedor-box" style="display: none;">
+                    <div class="panel-section" id="proveedores">
+                        <div class="productos-header">
+                            <h2>Gestión de Proveedores</h2>
+                            <div class="productos-controles">
+                                <button type="button" onclick="exportarSeccionCSV('proveedores')" class="boton-panel" style="background-color: #28a745;">
+                                    <i class="fas fa-file-csv"></i> Exportar Planilla
+                                </button>
+                                <button type="button" onclick="toggleFormSeccion('form-proveedor-box')" class="boton-panel">
+                                    <i class="fas fa-plus"></i> Nuevo Proveedor
+                                </button>
+                            </div>
+                        </div>
+                        <div id="form-proveedor-box" style="display: none;">
                             <!-- En #materiales-checkboxes agregá Mármol, Melamina y Herrajes -->
                         </div>                        
 
-                        <div id="formulario-proveedor-container" style="display:none"><form id="formulario-proveedor" class="panel-form">
+                        <form id="formulario-proveedor" class="panel-form">
                             <div class="form-row">
                                 <div class="form-group">
                                     <label for="nombre_proveedor">Nombre de la Empresa / Proveedor:</label>
@@ -467,15 +578,22 @@
                                     </div>
                                 </div>
                             </div>
-                            <div class="form-actions"><button type="submit" class="boton-panel">Agregar Proveedor</button> <button type="button" id="btn-cancelar-proveedor" class="boton-panel" style="background:#6c757d">Cancelar</button></div>
-                        </form></div>
+                            <button type="submit" class="boton-panel">Agregar Proveedor</button>
+                        </form>
 
                         <div class="panel-table-container">
                             <h3>Proveedores Registrados</h3>
                             <div id="lista-proveedores" class="panel-table">
                                 <table>
                                     <thead>
-                                        <tr><th>ID</th><th>Nombre</th><th>Email</th><th>Teléfono</th><th>Materiales</th><th>Calificación</th><th>Observaciones</th><th>Acciones</th></tr>
+                                        <tr>
+                                            <th>ID</th>
+                                            <th>Nombre</th>
+                                            <th>Email</th>
+                                            <th>Teléfono</th>
+                                            <th>Tipo</th>
+                                            <th>Acciones</th>
+                                        </tr>
                                     </thead>
                                     <tbody>
                                         <!-- Los datos se cargarán dinámicamente -->
