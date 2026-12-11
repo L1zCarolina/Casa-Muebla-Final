@@ -1076,7 +1076,7 @@ function configurarPerfilAdmin() {
   const inputFoto = document.getElementById("nueva-foto");
   if (inputFoto) {
     inputFoto.addEventListener("change", () => {
-      if (!inputFoto.files || !inputFoto.files[0]) return;
+      if (!inputFoto.files || !inputFoto.files[0]) return; const prevUrl=URL.createObjectURL(inputFoto.files[0]); if(fotoEl) fotoEl.src=prevUrl; const hAv=document.getElementById("header-avatar"); if(hAv) hAv.src=prevUrl;
       const fd = new FormData();
       fd.append("foto_perfil", inputFoto.files[0]);
 
