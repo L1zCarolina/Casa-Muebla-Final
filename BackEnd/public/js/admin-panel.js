@@ -254,7 +254,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     productos.forEach((producto) => {
       const card = document.createElement("div")
-      card.className = "producto-card"
+      card.className="producto-card";card.style.borderTop="4px solid #c85a17";
       card.innerHTML = `
         <div class="producto-imagen">
           ${
@@ -274,164 +274,12 @@ document.addEventListener("DOMContentLoaded", () => {
           </div>
           <p class="producto-categoria">${obtenerNombreCategoria(producto.id_categoria,producto.nombre_categoria)}</p>
         </div>
-        <div class="producto-acciones">
-          <button class="btn-editar" onclick="editarProducto(${producto.id_producto})" title="Editar producto">
-            <i class="fas fa-edit"></i> Editar
-          </button>
-          <button class="btn-eliminar" onclick="eliminarProducto(${producto.id_producto})" title="Eliminar producto">
-            <i class="fas fa-trash"></i> Eliminar
-          </button>
-        </div>
-      `
-      productosCards.appendChild(card)
+        <div class="producto-acciones" style="display:flex;gap:6px;justify-content:space-between;align-items:center;margin-top:10px;"><button onclick="verDetalleProducto(${producto.id_producto})" title="Ver detalle" style="flex:1;background:#17a2b8;color:#fff;border:none;padding:7px 8px;border-radius:6px;cursor:pointer;font-size:13px;font-weight:600;"><i class="fas fa-eye"></i> Ver</button><button class="btn-editar" onclick="editarProducto(${producto.id_producto})" title="Editar producto" style="flex:1;padding:7px 8px;font-size:13px;"><i class="fas fa-edit"></i> Editar</button><button class="btn-eliminar" onclick="eliminarProducto(${producto.id_producto})" title="Eliminar producto" style="flex:1;padding:7px 8px;font-size:13px;"><i class="fas fa-trash"></i> Eliminar</button></div>`;productosCards.appendChild(card)
     })
   }
 
-  function cargarProductosTabla(productos) {
-    const tabla = document.getElementById("lista-productos")
-    if (!tabla) return
+  let paginaProductos=1;function cargarProductosTabla(productos,pag){const tabla=document.getElementById("lista-productos");if(!tabla)return;const tbody=tabla.querySelector("tbody");tbody.innerHTML="";if(!productos||!productos.length){tbody.innerHTML=`<tr><td colspan="9" style="text-align:center;padding:20px;color:#666;">No hay productos registrados</td></tr>`;return;}const porPag=10,totPag=Math.max(1,Math.ceil(productos.length/porPag));if(pag)paginaProductos=pag;if(paginaProductos>totPag)paginaProductos=totPag;const ini=(paginaProductos-1)*porPag,slice=productos.slice(ini,ini+porPag);slice.forEach(p=>{const tr=document.createElement("tr");tr.style.borderBottom="1px solid #eee";const imgH=p.imagen_producto?`<img src="${getImgUrl(p.imagen_producto)}" alt="Img" style="width:50px;height:50px;object-fit:cover;border-radius:5px;cursor:pointer;" onclick="mostrarImagenGrande('${getImgUrl(p.imagen_producto)}')">`:`<span style="color:#999;font-size:12px;">Sin imagen</span>`;const desc=p.descripcion_producto?.length>50?p.descripcion_producto.substring(0,50)+"...":(p.descripcion_producto||"Sin descripción");const st=Number(p.stock??0);const stBg=st>10?"#d4edda":(st>0?"#fff3cd":"#f8d7da");const stCol=st>10?"#155724":(st>0?"#856404":"#721c24");tr.innerHTML=`<td style="text-align:center;"><input type="checkbox" class="producto-checkbox" value="${p.id_producto}" onchange="actualizarSeleccion()"></td><td style="font-weight:bold;">${p.id_producto}</td><td style="text-align:center;">${imgH}</td><td style="font-weight:500;">${p.nombre_producto}</td><td style="font-size:13px;color:#666;" title="${p.descripcion_producto||""}">${desc}</td><td style="color:#8b4513;font-weight:bold;">${Number(p.precio||0).toLocaleString("es-AR",{minimumFractionDigits:2,maximumFractionDigits:2})}</td><td style="text-align:center;"><span style="background:${stBg};color:${stCol};padding:2px 8px;border-radius:12px;font-size:12px;">${p.stock}</span></td><td>${obtenerNombreCategoria(p.id_categoria,p.nombre_categoria)}</td><td style="text-align:center;"><div style="display:flex;gap:6px;justify-content:center;align-items:center;"><button onclick="verDetalleProducto(${p.id_producto})" title="Ver detalle" style="background:#17a2b8;color:#fff;border:none;padding:6px 9px;border-radius:5px;cursor:pointer;"><i class="fas fa-eye"></i></button><button class="btn-icon btn-editar" onclick="editarProducto(${p.id_producto})" title="Editar"><i class="fas fa-edit"></i></button><button class="btn-icon btn-eliminar" onclick="eliminarProducto(${p.id_producto})" title="Eliminar"><i class="fas fa-trash"></i></button></div></td>`;tbody.appendChild(tr);});let pg=document.getElementById("productos-paginacion");if(!pg){pg=document.createElement("div");pg.id="productos-paginacion";tabla.parentNode.appendChild(pg);}pg.style.cssText="display:flex;justify-content:space-between;align-items:center;padding:12px 4px;flex-wrap:wrap;gap:8px;";pg.innerHTML=`<span style="font-size:13px;color:#666;">Mostrando ${ini+1}-${Math.min(ini+porPag,productos.length)} de ${productos.length} productos</span><div style="display:flex;gap:6px;align-items:center;"><button ${paginaProductos<=1?"disabled":""} onclick="cargarProductosTabla(productosData,${paginaProductos-1})" style="padding:5px 10px;border:1px solid #ddd;background:#fff;border-radius:5px;cursor:pointer;">Anterior</button><span style="font-size:13px;font-weight:600;">Página ${paginaProductos} de ${totPag}</span><button ${paginaProductos>=totPag?"disabled":""} onclick="cargarProductosTabla(productosData,${paginaProductos+1})" style="padding:5px 10px;border:1px solid #ddd;background:#fff;border-radius:5px;cursor:pointer;">Siguiente</button></div>`;}
 
-    const tbody = tabla.querySelector("tbody")
-    tbody.innerHTML = ""
-
-    if (productos.length === 0) {
-      tbody.innerHTML = `
-        <tr>
-          <td colspan="9" style="text-align: center; padding: 20px; color: #666;">
-            No hay productos registrados
-          </td>
-        </tr>
-      `
-      return
-    }
-
-    productos.forEach((producto) => {
-      const tr = document.createElement("tr")
-      tr.style.borderBottom = "1px solid #eee"
-
-      tr.innerHTML = `
-        <td style="text-align: center;">
-          <input type="checkbox" class="producto-checkbox" value="${producto.id_producto}" onchange="actualizarSeleccion()">
-        </td>
-        <td style="font-weight: bold;">${producto.id_producto}</td>
-        <td style="text-align: center;">
-          ${
-            producto.imagen_producto
-              ? `<img src="${getImgUrl(producto.imagen_producto)}" 
-                  alt="Imagen" 
-                  style="width: 50px; height: 50px; object-fit: cover; border-radius: 5px; cursor: pointer;"
-                  onclick="mostrarImagenGrande('${getImgUrl(producto.imagen_producto)}')">`
-              : '<span style="color: #999; font-size: 12px;">Sin imagen</span>'
-          }
-        </td>
-        <td style="font-weight: 500;">${producto.nombre_producto}</td>
-        <td style="font-size: 13px; color: #666;" title="${producto.descripcion_producto}">
-          ${
-            producto.descripcion_producto?.length > 50
-              ? producto.descripcion_producto.substring(0, 50) + "..."
-              : producto.descripcion_producto || "Sin descripción"
-          }
-        </td>
-        <td style="color: #e8491d; font-weight: bold;">$${Number.parseFloat(producto.precio).toLocaleString("es-AR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) }</td>
-        <td style="text-align: center;">
-          <span style="background: ${producto.stock > 10 ? "#d4edda" : producto.stock > 0 ? "#fff3cd" : "#f8d7da"}; 
-                      color: ${producto.stock > 10 ? "#155724" : producto.stock > 0 ? "#856404" : "#721c24"}; 
-                      padding: 2px 8px; border-radius: 12px; font-size: 12px;">
-            ${producto.stock}
-          </span>
-        </td>
-        <td>${obtenerNombreCategoria(producto.id_categoria,producto.nombre_categoria)}</td>
-        <td style="text-align: center;">
-          <button class="btn-icon btn-editar" onclick="editarProducto(${producto.id_producto})" title="Editar producto">
-            <i class="fas fa-edit"></i>
-          </button>
-          <button class="btn-icon btn-eliminar" onclick="eliminarProducto(${producto.id_producto})" title="Eliminar producto">
-            <i class="fas fa-trash"></i>
-          </button>
-        </td>
-      `
-
-      tbody.appendChild(tr)
-    })
-
-    actualizarBotonEliminarMultiples()
-  }
-
-  // ← PREVENIR ENVÍOS MÚLTIPLES
-  let enviandoFormulario = false
-
-  function guardarProducto(e) {
-    e.preventDefault()
-
-    // ← PREVENIR MÚLTIPLES ENVÍOS
-    if (enviandoFormulario) {
-      console.log("Ya se está enviando el formulario, ignorando...")
-      return
-    }
-
-    const formData = new FormData(formularioProducto)
-      if (!formData.get("categoria") && formData.get("id_categoria")) {
-      formData.append("categoria", formData.get("id_categoria"));
-      }
-      if (!formData.has("destacado")) formData.append("destacado", "0");
-    const submitBtn = btnGuardarProducto
-
-    enviandoFormulario = true
-    submitBtn.disabled = true
-    const textoOriginal = submitBtn.innerHTML
-    submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Guardando...'
-
-    // ← VERIFICAR SI ESTAMOS EDITANDO
-    let url, method
-    if (editandoProducto && productoEditandoId) {
-      url = `${API_URL}/productos/${productoEditandoId}`
-      method = "PUT"
-      console.log("EDITANDO producto ID:", productoEditandoId)
-    } else {
-      url = `${API_URL}/productos`
-      method = "POST"
-      console.log("CREANDO nuevo producto")
-    }
-
-    console.log("Enviando:", method, url)
-
-    const token = localStorage.getItem("token");
-    fetch(url, {
-      method,
-      headers: { Authorization: `Bearer ${token}` },
-      body: formData,
-    })
-    .then(async (res) => {
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) {
-        const msg = typeof data.error === "string" ? data.error : data.message || "Error HTTP " + res.status;
-        throw new Error(msg);
-      }
-      return data;
-    })
-      .then((data) => {
-        console.log("Datos recibidos:", data)
-
-        const mensaje = editandoProducto ? "Producto actualizado exitosamente" : "Producto creado exitosamente"
-
-        mostrarMensaje(`✅ ${mensaje}`, "exito")
-        ocultarFormularioProducto()
-
-        // ← RECARGAR PRODUCTOS DESPUÉS DE GUARDAR
-        setTimeout(() => {
-          cargarProductos()
-        }, 500)
-      })
-      .catch((error) => {
-        console.error("Error:", error)
-        mostrarMensaje(`❌ Error: ${error.error || error.message || "No se pudo guardar"}`, "error")
-      })
-      .finally(() => {
-        enviandoFormulario = false
-        submitBtn.disabled = false
-        submitBtn.innerHTML = textoOriginal
-      })
-  }
 
   // ========== FUNCIONES GLOBALES PARA SELECCIÓN MÚLTIPLE ==========
   window.seleccionarTodos = () => {
@@ -1279,3 +1127,4 @@ window.filtrarUsuarios=()=>{const q=(document.getElementById("buscar-usuario")?.
 window.toggleVistaUsuarios=()=>{const c=document.getElementById("usuarios-cards"),t=document.querySelector("#usuarios .panel-table-container"),b=document.getElementById("btn-toggle-vista-usuarios");if(!c||!t)return;const p=document.getElementById("paginacion-usuarios");if(p)p.style.display=esCards?"none":"flex";const v=c.style.display!=="none";c.style.display=v?"none":"grid";t.style.display=v?"block":"none";if(b)b.innerHTML=v?"<i class=\"fas fa-th-large\"></i> Vista Cards":"<i class=\"fas fa-table\"></i> Vista Tabla";};window.abrirNuevoUsuario=()=>{const f=document.getElementById("formulario-usuario"),b=document.getElementById("formulario-usuario-container"),t=document.getElementById("titulo-form-usuario"),p=document.getElementById("password_usuario"),r=document.getElementById("req-pass-usuario");if(f){f.reset();delete f.dataset.editId;f.querySelector("button[type=submit]").innerHTML="Registrar Usuario";}if(t)t.textContent="Nuevo Usuario";if(p){p.setAttribute("required","");p.placeholder="";}if(r)r.style.display="inline";if(b){b.style.display="block";b.scrollIntoView({behavior:"smooth"});}};window.cerrarFormUsuario=()=>{const f=document.getElementById("formulario-usuario"),b=document.getElementById("formulario-usuario-container");if(f){f.reset();delete f.dataset.editId;}if(b)b.style.display="none";};window.edicionRapidaUsuario=(id,campo,td)=>{if(td.querySelector("input,select"))return;const orig=td.innerText.trim(),tk=localStorage.getItem("token");if(campo==="rol"){td.innerHTML="<select style=\"padding:4px;border:1px solid #ff6600;border-radius:4px;\"><option value=\"admin\">admin</option><option value=\"empleado\">empleado</option></select>";const s=td.querySelector("select");s.value=orig.toLowerCase();s.focus();const g=()=>{const nv=s.value;if(nv===orig.toLowerCase()){td.innerText=orig;return;}fetch("/api/usuarios/"+id,{method:"PATCH",headers:{"Content-Type":"application/json",Authorization:"Bearer "+tk},body:JSON.stringify({rol:nv})}).then(()=>location.reload());};s.onchange=g;s.onblur=g;}else{td.innerHTML="<input type=\"text\" value=\""+orig+"\" style=\"padding:4px;border:1px solid #ff6600;border-radius:4px;width:100%;\">";const i=td.querySelector("input");i.focus();const g=()=>{const nv=i.value.trim();if(!nv||nv===orig){td.innerText=orig;return;}fetch("/api/usuarios/"+id,{method:"PATCH",headers:{"Content-Type":"application/json",Authorization:"Bearer "+tk},body:JSON.stringify({nombre_usuario:nv})}).then(()=>location.reload());};i.onblur=g;i.onkeydown=e=>{if(e.key==="Enter")i.blur();if(e.key==="Escape")td.innerText=orig;};}};window.limpiarFiltrosUsuarios=()=>{const b=document.getElementById("buscar-usuario"),r=document.getElementById("filtro-rol-usuario");if(b)b.value="";if(r)r.value="";filtrarUsuarios();};window.setFiltroRolUsuario=(rol,btn)=>{const i=document.getElementById("filtro-rol-usuario");if(i)i.value=rol;document.querySelectorAll(".filtro-rol-btn").forEach(b=>b.style.background=b===btn?"":"#adb5bd");filtrarUsuarios();};window.limpiarFiltrosUsuarios=()=>{const b=document.getElementById("buscar-usuario");if(b)b.value="";const first=document.querySelector(".filtro-rol-btn");setFiltroRolUsuario("",first);};
 let paginaUsuarios=1,usuariosFiltradosCache=[];window.renderUsuariosVista=(lista)=>{usuariosFiltradosCache=lista;const tbody=document.querySelector("#lista-usuarios tbody"),cardsBox=document.getElementById("usuarios-cards"),pagBox=document.getElementById("paginacion-usuarios");if(!tbody)return;const totalPags=Math.max(1,Math.ceil(lista.length/10));if(paginaUsuarios>totalPags)paginaUsuarios=totalPags;const ini=(paginaUsuarios-1)*10,slice=lista.slice(ini,ini+10);tbody.innerHTML="";if(cardsBox)cardsBox.innerHTML="";if(!slice.length){tbody.innerHTML="<tr><td colspan=\"8\" style=\"text-align:center;\">No hay usuarios</td></tr>";if(pagBox)pagBox.innerHTML="";return;}slice.forEach(u=>{const foto=u.foto_perfil||"./images/logo sin fondo.png",esAdmin=(u.rol||"").toLowerCase()==="admin",activo=u.activo===undefined||u.activo===1||u.activo===true;const bRol=esAdmin?"background:#fff3e0;color:#c85a17;border:1px solid #f5cba7;":"background:#e8f4fd;color:#1b6ca8;border:1px solid #b6d9f4;";const bEst=activo?"background:#e8f8f0;color:#1e8449;border:1px solid #a9dfbf;":"background:#fdecea;color:#c0392b;border:1px solid #f5b7b1;";const tr=document.createElement("tr");tr.innerHTML="<td><input type=\"checkbox\" class=\"usuario-chk\" value=\""+u.id_usuario+"\" onchange=\"actualizarSelUsuarios()\"></td><td>"+u.id_usuario+"</td><td><img src=\""+foto+"\" onerror=\"this.src='./images/logo sin fondo.png'\" style=\"width:38px;height:38px;border-radius:50%;object-fit:cover;border:2px solid #c85a17;\"></td><td ondblclick=\"edicionRapidaUsuario("+u.id_usuario+",'nombre_usuario',this)\" style=\"cursor:pointer;font-weight:500;\">"+u.nombre_usuario+"</td><td>"+u.email_usuario+"</td><td ondblclick=\"edicionRapidaUsuario("+u.id_usuario+",'rol',this)\" style=\"cursor:pointer;\"><span style=\"padding:3px 10px;border-radius:12px;font-size:12px;font-weight:700;text-transform:capitalize;"+bRol+"\">"+u.rol+"</span></td><td><span style=\"padding:3px 10px;border-radius:12px;font-size:12px;font-weight:700;"+bEst+"\">"+(activo?"Activo":"Inactivo")+"</span></td><td><div style=\"display:flex;gap:6px;justify-content:center;\"><button type=\"button\" onclick=\"verDetalleUsuario("+u.id_usuario+")\" style=\"width:32px;height:32px;border:none;border-radius:6px;background:#17a2b8;color:#fff;cursor:pointer;\"><i class=\"fas fa-eye\"></i></button><button type=\"button\" onclick=\"editarUsuario("+u.id_usuario+")\" style=\"width:32px;height:32px;border:none;border-radius:6px;background:#0d6efd;color:#fff;cursor:pointer;\"><i class=\"fas fa-edit\"></i></button><button type=\"button\" onclick=\"eliminarUsuario("+u.id_usuario+")\" style=\"width:32px;height:32px;border:none;border-radius:6px;background:#dc3545;color:#fff;cursor:pointer;\"><i class=\"fas fa-trash\"></i></button></div></td>";tbody.appendChild(tr);if(cardsBox){cardsBox.innerHTML+="<div style=\"background:#fff;border:1px solid #eee;border-top:4px solid #c85a17;border-radius:12px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,0.06);display:flex;flex-direction:column;\"><div style=\"background:#fff6ee;padding:14px 16px;display:flex;align-items:center;gap:12px;border-bottom:1px solid #f3e2d2;\"><img src=\""+foto+"\" onerror=\"this.src='./images/logo sin fondo.png'\" style=\"width:54px;height:54px;border-radius:50%;object-fit:cover;border:2px solid #c85a17;flex-shrink:0;\"><div style=\"text-align:left;min-width:0;\"><div style=\"font-weight:700;color:#222;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;\">"+u.nombre_usuario+"</div><div style=\"font-size:12px;color:#666;\">ID #"+u.id_usuario+"</div></div></div><div style=\"padding:14px 16px;text-align:left;flex:1;\"><div style=\"font-size:13px;color:#444;margin-bottom:10px;word-break:break-all;\"><i class=\"fas fa-envelope\" style=\"color:#c85a17;margin-right:6px;\"></i>"+u.email_usuario+"</div><div style=\"display:flex;gap:6px;flex-wrap:wrap;\"><span style=\"padding:3px 10px;border-radius:12px;font-size:11px;font-weight:700;text-transform:capitalize;"+bRol+"\">"+u.rol+"</span><span style=\"padding:3px 10px;border-radius:12px;font-size:11px;font-weight:700;"+bEst+"\">"+(activo?"Activo":"Inactivo")+"</span></div></div><div style=\"padding:10px 16px;background:#fafafa;border-top:1px solid #eee;display:flex;gap:8px;\"><button type=\"button\" onclick=\"verDetalleUsuario("+u.id_usuario+")\" style=\"flex:1;padding:7px;border:none;border-radius:6px;background:#17a2b8;color:#fff;font-size:12px;font-weight:600;cursor:pointer;\"><i class=\"fas fa-eye\"></i> Ver</button><button type=\"button\" onclick=\"editarUsuario("+u.id_usuario+")\" style=\"flex:1;padding:7px;border:none;border-radius:6px;background:#0d6efd;color:#fff;font-size:12px;font-weight:600;cursor:pointer;\"><i class=\"fas fa-edit\"></i> Editar</button><button type=\"button\" onclick=\"eliminarUsuario("+u.id_usuario+")\" style=\"flex:1;padding:7px;border:none;border-radius:6px;background:#dc3545;color:#fff;font-size:12px;font-weight:600;cursor:pointer;\"><i class=\"fas fa-trash\"></i> Eliminar</button></div></div>";}});if(pagBox){pagBox.innerHTML="<span style=\"font-size:13px;color:#666;\">Mostrando "+(ini+1)+" - "+Math.min(ini+10,lista.length)+" de "+lista.length+" usuarios</span><div style=\"display:flex;gap:8px;align-items:center;\"><button type=\"button\" class=\"boton-panel\" style=\"width:auto;padding:6px 12px;margin:0;background:"+(paginaUsuarios<=1?"#ccc":"#6c757d")+";\" "+(paginaUsuarios<=1?"disabled":"")+" onclick=\"cambiarPaginaUsuarios(-1)\">Anterior</button><span style=\"font-size:13px;font-weight:600;\">Página "+paginaUsuarios+" de "+totalPags+"</span><button type=\"button\" class=\"boton-panel\" style=\"width:auto;padding:6px 12px;margin:0;background:"+(paginaUsuarios>=totalPags?"#ccc":"#6c757d")+";\" "+(paginaUsuarios>=totalPags?"disabled":"")+" onclick=\"cambiarPaginaUsuarios(1)\">Siguiente</button></div>";}};
 window.cambiarPaginaUsuarios=(d)=>{paginaUsuarios+=d;renderUsuariosVista(usuariosFiltradosCache);};window.verDetalleUsuario=(id)=>{const u=window.usuariosCache.find(x=>x.id_usuario===id);if(!u)return;const m=document.getElementById("modal-detalle-usuario"),c=document.getElementById("contenido-detalle-usuario");if(!m||!c)return;const foto=u.foto_perfil||"./images/logo sin fondo.png",activo=u.activo===undefined||u.activo===1||u.activo===true,fecha=u.fecha_registro||u.created_at?new Date(u.fecha_registro||u.created_at).toLocaleDateString("es-AR"):"No registrada";c.innerHTML="<div style=\"text-align:center;margin-bottom:16px;\"><img src=\""+foto+"\" onerror=\"this.src='./images/logo sin fondo.png'\" style=\"width:96px;height:96px;border-radius:50%;object-fit:cover;border:3px solid #c85a17;\"><h4 style=\"margin:10px 0 2px 0;font-size:1.2rem;color:#222;\">"+u.nombre_usuario+"</h4><span style=\"font-size:12px;color:#777;\">Usuario #"+u.id_usuario+"</span></div><div style=\"display:grid;gap:10px;font-size:14px;background:#f9f9f9;padding:14px;border-radius:8px;\"><div><strong>Email:</strong> "+u.email_usuario+"</div><div><strong>Rol:</strong> <span style=\"text-transform:capitalize;\">"+u.rol+"</span></div><div><strong>Estado:</strong> "+(activo?"Activo":"Inactivo")+"</div><div><strong>Fecha de registro:</strong> "+fecha+"</div></div>";m.style.display="flex";};window.cerrarDetalleUsuario=()=>{const m=document.getElementById("modal-detalle-usuario");if(m)m.style.display="none";};window.aplicarVistaUsuariosGuardada=()=>{const v=localStorage.getItem("vistaUsuariosAdmin")||"tabla",c=document.getElementById("usuarios-cards"),t=document.querySelector("#usuarios .panel-table-container"),b=document.getElementById("btn-toggle-vista-usuarios");if(!c||!t)return;const esCards=v==="cards";c.style.display=esCards?"grid":"none";t.style.display=esCards?"none":"block";if(b)b.innerHTML=esCards?"<i class=\"fas fa-table\"></i> Vista Tabla":"<i class=\"fas fa-th-large\"></i> Vista Cards";};window.toggleVistaUsuarios=()=>{const actual=localStorage.getItem("vistaUsuariosAdmin")||"tabla";localStorage.setItem("vistaUsuariosAdmin",actual==="tabla"?"cards":"tabla");aplicarVistaUsuariosGuardada();};
+window.verDetalleProducto=id=>{const p=(productosData||[]).find(x=>Number(x.id_producto)===Number(id));if(!p)return;let m=document.getElementById("modal-detalle-producto");if(!m){m=document.createElement("div");m.id="modal-detalle-producto";m.style.cssText="position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px;";m.onclick=e=>{if(e.target===m)m.style.display="none";};document.body.appendChild(m);}const imgs=(Array.isArray(p.imagenes)&&p.imagenes.length)?p.imagenes.map(i=>getImgUrl(i.url_imagen)):(p.imagen_producto?[getImgUrl(p.imagen_producto)]:[]);const st=Number(p.stock??0);const stTxt=st>10?`En stock (${st})`:(st>0?"A pedido / Fabricación":"Sin stock");m.innerHTML=`<div style="background:#fff;border-radius:12px;max-width:560px;width:100%;max-height:90vh;overflow-y:auto;padding:24px;border-top:4px solid #c85a17;position:relative;"><button onclick="document.getElementById('modal-detalle-producto').style.display='none'" style="position:absolute;top:12px;right:14px;border:none;background:none;font-size:22px;cursor:pointer;color:#666;">×</button><h3 style="margin:0 0 8px;color:#3b2313;">${p.nombre_producto}</h3><div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;"><span style="background:#f3e8e0;color:#8b4513;padding:3px 10px;border-radius:12px;font-size:12px;font-weight:600;">${obtenerNombreCategoria(p.id_categoria,p.nombre_categoria)}</span><span style="background:#e8f5e9;color:#2e7d32;padding:3px 10px;border-radius:12px;font-size:12px;font-weight:600;">${stTxt}</span><span style="background:#fff3e0;color:#c85a17;padding:3px 10px;border-radius:12px;font-size:12px;font-weight:700;">$${Number(p.precio||0).toLocaleString("es-AR",{minimumFractionDigits:2})}</span></div>${imgs.length?`<img id="mdp-main" src="${imgs[0]}" style="width:100%;max-height:280px;object-fit:cover;border-radius:8px;margin-bottom:8px;">${imgs.length>1?`<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">${imgs.map(u=>`<img src="${u}" onclick="document.getElementById('mdp-main').src='${u}'" style="width:56px;height:56px;object-fit:cover;border-radius:6px;cursor:pointer;border:2px solid #c85a17;">`).join("")}</div>`:""}`:""}<p style="color:#444;line-height:1.5;white-space:pre-line;margin:10px 0 0;">${p.descripcion_producto||"Sin descripción registrada."}</p></div>`;m.style.display="flex";};
