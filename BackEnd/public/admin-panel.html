@@ -196,14 +196,14 @@
                                 <table>
                                     <thead>
                                         <tr>
-                                            <th style="width:40px;"><input type="checkbox" id="selectAllUsuarios" onchange="toggleAllUsuarios(this)"></th><th>ID</th><th>Foto</th><th>Nombre</th><th>Email</th><th>Rol</th><th>Acciones</th>
+                                            <th style="width:40px;"><input type="checkbox" id="selectAllUsuarios" onchange="toggleAllUsuarios(this)"></th><th>ID</th><th>Foto</th><th>Nombre</th><th>Email</th><th>Rol</th><th>Estado</th><th>Acciones</th>
                                         </tr>
                                     </thead>
                                     <tbody>
                                         <!-- Los datos se cargarán dinámicamente -->
                                     </tbody>
                                 </table>
-                            </div>
+                            </div><div id="paginacion-usuarios" style="display:flex;justify-content:space-between;align-items:center;margin-top:15px;flex-wrap:wrap;gap:10px;"></div>
                         </div>
                     </div>
                     
@@ -383,5 +383,6 @@
     <script src="./js/script.js"></script>
     <!-- Script específico para el panel de administración -->
     <script src="./js/admin-panel.js"></script>
+<div id="modal-detalle-usuario" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.55);z-index:9999;align-items:center;justify-content:center;padding:16px;"><div style="background:#fff;border-radius:12px;max-width:440px;width:100%;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,0.2);border-top:5px solid #c85a17;"><div style="background:#fff6ee;padding:16px 20px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #f0e0d0;"><h3 style="margin:0;color:#c85a17;font-size:1.15rem;">Detalle del Usuario</h3><button type="button" onclick="cerrarDetalleUsuario()" style="background:none;border:none;font-size:1.3rem;cursor:pointer;color:#666;">&times;</button></div><div id="contenido-detalle-usuario" style="padding:20px;"></div></div></div>
 </body>
 </html>
