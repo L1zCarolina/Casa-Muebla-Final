@@ -196,67 +196,7 @@
                             </div><div class="form-group"><label for="foto_usuario">Foto de Perfil (opcional):</label><input type="file" id="foto_usuario" name="foto_perfil" accept="image/*"></div>
                             <div style="display:flex;gap:10px;margin-top:15px;"><button type="submit" class="boton-panel" style="flex:1;">Registrar Usuario</button><button type="button" id="btn-cancelar-usuario" onclick="cerrarFormUsuario()" class="boton-panel" style="flex:1;background:#6c757d;">Cancelar</button></div></form></div><div id="usuarios-cards" style="display:none;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px;margin-bottom:20px;"></div>
                         <div class="panel-table-container">
-                            <h3>Usuarios Registrados</h3><div style="display:flex;gap:10px;margin:12px 0;align-items:center;"><input type="text" id="buscar-usuario" placeholder="Buscar por nombre o email..." oninput="filtrarUsuarios()" style="flex:2;padding:9px;border:1px solid #ddd;border-radius:6px;"><input type="hidden" id="filtro-rol-usuario" value=""><div style="display:flex;gap:6px;"><button type="button" class="boton-panel filtro-rol-btn" data-rol="" onclick="setFiltroRolUsuario('',this)" style="background:#d96b27;">Todos</button><button type="button" class="boton-panel filtro-rol-btn" data-rol="admin" onclick="setFiltroRolUsuario('admin',this)" style="background:#6c757d;">Admin</button><button type="button" class="boton-panel filtro-rol-btn" data-rol="empleado" onclick="setFiltroRolUsuario('empleado',this)" style="background:#6c757d;">Empleado</button></div><button type="button" onclick="limpiarFiltrosUsuarios()" class="boton-panel" style="background:#6c757d;"><i class="fas fa-times"></i> Limpiar</button><button type="button" id="btn-eliminar-usuarios-sel" class="boton-panel" style="background:#dc3545;display:none;white-space:nowrap;" onclick="eliminarUsuariosSeleccionados()"><i class="fas fa-trash"></i> Eliminar</button><button type="button" id="btn-cancelar-usuarios-sel" class="boton-panel" style="background:#6c757d;display:none;white-space:nowrap;" onclick="cancelarSelUsuarios()">Cancelar</button></div>
-                            <div id="lista-usuarios" class="panel-table">
-                                <table>
-                                    <thead>
-                                        <tr>
-                                            <th>ID</th><th>Foto</th><th>Nombre</th><th>Email</th><th>Rol</th><th>Acciones</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        <!-- Los datos se cargarán dinámicamente -->
-                                    </tbody>
-                                </table>
-                            </div>
-                        </div>
-                    </div>
-                    
-                    <!-- Gestión de Productos -->
-                    <div class="panel-section" id="productos">
-                        <!-- Mensaje de estado -->
-                        <div id="mensaje-productos" class="mensaje-estado"></div>
-                        
-                        <div class="productos-header">
-                            <h2>Gestión de Productos</h2>
-                            <div class="productos-controles">
-                                <button id="btn-toggle-vista" class="boton-panel" style="background-color: #6c757d;">
-                                    <i class="fas fa-table"></i> Vista Tabla
-                                </button>
-                                <button onclick="exportarTablaExcel()" class="boton-panel" style="background-color: #28a745;">
-                                    <i class="fas fa-file-excel"></i> Exportar Planilla
-                                </button>
-                                <button id="btn-nuevo-producto" class="boton-panel">
-                                    <i class="fas fa-plus"></i> Nuevo Producto
-                                </button>
-                            </div>
-                        </div>
-
-                        <!-- Formulario de producto (inicialmente oculto) -->
-                        <div id="formulario-producto-container" class="panel-form" style="display: none;">
-                            <h3 id="formulario-titulo">Nuevo Producto</h3>
-                            <form id="formulario-producto" enctype="multipart/form-data">
-                                <input type="hidden" id="producto-id" name="id_producto">
-                                
-                                <div class="form-row">
-                                    <div class="form-group">
-                                        <label for="nombre_producto">Nombre del Producto <span class="required">*</span></label>
-                                        <input type="text" id="nombre_producto" name="nombre_producto" required>
-                                    </div>
-                                    <div class="form-group">
-                                        <label for="categoria">Categoría <span class="required">*</span></label>
-                                    <select id="categoria" name="id_categoria" required>
-                                        <option value="">Seleccionar categoría</option>
-                                        <option value="1">Sillas</option>
-                                        <option value="2">Mesas</option>
-                                        <option value="3">Muebles de sala</option>
-                                        <option value="4">Muebles de comedor</option>
-                                        <option value="5">Muebles de dormitorio</option>
-                                        <option value="6">Muebles de oficina</option>
-                                        <option value="7">Muebles de cocina</option>
-                                        <option value="8">Muebles de baño</option>
-                                        <option value="9">Exterior / Otros</option>
-                                        <option value="10">A medida / Otros</option></select><div id="nueva_categoria_container" style="display:none;margin-top:8px;"><input type="text" id="nueva_categoria" name="nueva_categoria" placeholder="Nombre de la nueva categoría..."></div></div>
+                            <h3>Usuarios Registrados</h3><div style="display:flex;gap:10px;margin:12px 0 22px 0;align-items:center;flex-wrap:wrap;"><input type="text" id="buscar-usuario" placeholder="Buscar por nombre o email..." oninput="filtrarUsuarios()" style="flex:1;min-width:220px;padding:9px 12px;border:1px solid #ddd;border-radius:6px;"><button type="button" class="boton-panel filtro-rol-btn" data-rol="" onclick="setFiltroRolUsuario('',this)" style="width:auto;padding:8px 14px;">Todos</button><button type="button" class="boton-panel filtro-rol-btn" data-rol="admin" onclick="setFiltroRolUsuario('admin',this)" style="width:auto;padding:8px 14px;background:#adb5bd;">Admin</button><button type="button" class="boton-panel filtro-rol-btn" data-rol="empleado" onclick="setFiltroRolUsuario('empleado',this)" style="width:auto;padding:8px 14px;background:#adb5bd;">Empleado</button><button type="button" onclick="limpiarFiltrosUsuarios()" class="boton-panel" style="width:auto;padding:8px 14px;background:#adb5bd;"><i class="fas fa-times"></i> Limpiar</button><button type="button" id="btn-eliminar-usuarios-sel" class="boton-panel" style="width:auto;padding:8px 14px;background:#dc3545;display:none;" onclick="eliminarUsuariosSeleccionados()"><i class="fas fa-trash"></i> Eliminar</button><button type="button" id="btn-cancelar-usuarios-sel" class="boton-panel" style="width:auto;padding:8px 14px;background:#6c757d;display:none;" onclick="cancelarSelUsuarios()">Cancelar</button></div>
                                 </div>
                         
                                 <div class="form-group">
