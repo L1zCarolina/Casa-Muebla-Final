@@ -905,6 +905,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // ========== GESTIÓN DE PEDIDOS ==========
 var pedidosCache = pedidosCache || [];
+var vistaCardsPedidos=false;
+window.toggleVistaPedidos=()=>{vistaCardsPedidos=!vistaCardsPedidos;const b=document.getElementById("btn-vista-pedidos");if(b)b.innerHTML=vistaCardsPedidos?"<i class=\"fas fa-table\"></i> Vista Tabla":"<i class=\"fas fa-th-large\"></i> Vista Cards";document.getElementById("lista-pedidos").style.display=vistaCardsPedidos?"none":"block";document.getElementById("cards-pedidos").style.display=vistaCardsPedidos?"grid":"none";};
+
 window.cargarSugerenciasPedido=async()=>{try{const[ru,rp]=await Promise.all([fetch(API_URL+"/usuarios",{headers:getAuthHeader()}).then(r=>r.json()),fetch(API_URL+"/productos",{headers:getAuthHeader()}).then(r=>r.json())]);const us=Array.isArray(ru)?ru:ru.usuarios||[];const dl=document.getElementById("lista-empleados-sugeridos");if(dl)dl.innerHTML=us.filter(u=>(u.rol||"").toLowerCase()!=="cliente").map(u=>"<option value=\""+(u.nombre_usuario||u.nombre)+"\">").join("");const ps=Array.isArray(rp)?rp:rp.productos||[];const sp=document.getElementById("sel-producto-pedido");if(sp)sp.innerHTML="<option value=\"\">+ Sumar producto del catálogo...</option>"+ps.map(p=>"<option value=\""+p.nombre_producto+"\" data-precio=\""+(p.precio||0)+"\">"+p.nombre_producto+" ($"+Number(p.precio||0).toFixed(2)+")</option>").join("");}catch{}};
 window.agregarProductoAPedido=()=>{const sp=document.getElementById("sel-producto-pedido");const opt=sp.options[sp.selectedIndex];if(!opt||!opt.value)return;const det=document.getElementById("notas_pedido");det.value=det.value?det.value+", "+opt.value:opt.value;const tot=document.getElementById("total_pedido");tot.value=((parseFloat(tot.value)||0)+(parseFloat(opt.dataset.precio)||0)).toFixed(2);calcularSaldoPedido();sp.value="";};
 
