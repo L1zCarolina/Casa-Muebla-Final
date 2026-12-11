@@ -918,193 +918,24 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   // ========== GESTIÓN DE PEDIDOS ==========
-  let pedidosCache = []
+window.calcularSaldoPedido=()=>{const t=parseFloat(document.getElementById("total_pedido").value)||0;const s=parseFloat(document.getElementById("sena_pedido").value)||0;document.getElementById("saldo_pedido").value=Math.max(0,t-s).toFixed(2);};
+window.validarFechasPedido=()=>{const ini=document.getElementById("fecha_inicio_pedido").value;const ent=document.getElementById("fecha_entrega_pedido");if(ini){ent.min=ini;if(ent.value&&ent.value<ini){alert("⚠️ La fecha de entrega no puede ser anterior a la de inicio.");ent.value=ini;}}};
+window.abrirNuevoPedido=()=>{const f=document.getElementById("formulario-pedido");f.reset();document.getElementById("pedido_id_edit").value="";document.getElementById("btn-submit-pedido").textContent="Registrar Pedido";document.getElementById("saldo_pedido").value="0.00";const c=document.getElementById("formulario-pedido-container");c.style.display="block";c.scrollIntoView({behavior:"smooth"});};
+window.cerrarFormPedido=()=>{document.getElementById("formulario-pedido").reset();document.getElementById("pedido_id_edit").value="";document.getElementById("formulario-pedido-container").style.display="none";};
+const formPed=document.getElementById("formulario-pedido");if(formPed){formPed.addEventListener("submit",async(e)=>{e.preventDefault();const idEdit=document.getElementById("pedido_id_edit").value;const pagos=[...document.querySelectorAll("#metodos-pago-checks input:checked")].map(x=>x.value);if(!pagos.length)return alert("⚠️ Selecciona al menos un método de pago.");const total=parseFloat(document.getElementById("total_pedido").value)||0;const sena=parseFloat(document.getElementById("sena_pedido").value)||0;const saldo=Math.max(0,total-sena);const meta={cliente:document.getElementById("nombre_cliente_pedido").value.trim(),empleados:document.getElementById("empleados_pedido").value.trim(),inicio:document.getElementById("fecha_inicio_pedido").value,sena,saldo,detalle:document.getElementById("notas_pedido").value.trim()};const body={id_cliente:null,estado_pedido:document.getElementById("estado_pedido").value,total,metodo_pago:pagos.join(", "),notas:JSON.stringify(meta),direccion_envio:document.getElementById("direccion_envio").value.trim(),fecha_entrega:document.getElementById("fecha_entrega_pedido").value};const url=idEdit?API_URL+"/pedidos/"+idEdit:API_URL+"/pedidos";const method=idEdit?"PUT":"POST";const r=await fetch(url,{method,headers:getAuthHeader(),body:JSON.stringify(body)});if(!r.ok)return alert("❌ Error al guardar pedido");alert(idEdit?"✅ Pedido actualizado":"✅ Pedido registrado");cerrarFormPedido();cargarPedidos();});}
+function cargarPedidos(){fetch(API_URL+"/pedidos",{headers:getAuthHeader()}).then(r=>r.json()).then(d=>{pedidosCache=Array.isArray(d)?d:d.pedidos||[];if(typeof actualizarDashboardResumen==="function")actualizarDashboardResumen();const c=document.querySelector(".dashboard-card:nth-child(3) .count");if(c)c.textContent=pedidosCache.length;renderizarPedidos();});}
+window.setFiltroPedido=(est,btn)=>{document.getElementById("filtro-estado-pedido").value=est;document.querySelectorAll(".filtro-ped-btn").forEach(b=>b.style.background="#adb5bd");if(btn)btn.style.background="";renderizarPedidos();};
+window.limpiarFiltrosPedidos=()=>{document.getElementById("buscar-pedido").value="";setFiltroPedido("",document.querySelector(".filtro-ped-btn[data-est='']"));};
+window.renderizarPedidos=()=>{const tb=document.querySelector("#lista-pedidos tbody");if(!tb)return;const q=(document.getElementById("buscar-pedido")?.value||"").toLowerCase();const est=document.getElementById("filtro-estado-pedido")?.value||"";const list=pedidosCache.filter(p=>{let m={};try{m=JSON.parse(p.notas||"{}");}catch{m={detalle:p.notas};}const txt=((m.cliente||p.cliente_nombre||"")+" "+(m.detalle||"")).toLowerCase();return(!q||txt.includes(q))&&(!est||p.estado_pedido===est);});tb.innerHTML=list.length?"":"<tr><td colspan=\"9\" style=\"text-align:center;\">No hay pedidos</td></tr>";list.forEach(p=>{let m={};try{m=JSON.parse(p.notas||"{}");}catch{m={detalle:p.notas};}const tr=document.createElement("tr");tr.innerHTML="<td><input type=\"checkbox\" class=\"chk-pedido\" value=\""+p.id_pedido+"\" onchange=\"actualizarSelPedidos()\"></td><td>#"+p.id_pedido+"</td><td><strong>"+(m.cliente||p.cliente_nombre||"Cliente")+"</strong><br><small>"+(m.detalle||"")+"</small></td><td>"+(m.empleados||"-")+"</td><td>Ini: "+(m.inicio||"-")+"<br>Ent: "+(p.fecha_entrega?p.fecha_entrega.split("T")[0]:"-")+"</td><td>"+(p.metodo_pago||"-")+"<br><small>Seña: $"+(m.sena||0)+" | Saldo: $"+(m.saldo||0)+"</small></td><td ondblclick=\"this.querySelector('select').focus()\"><select onchange=\"cambiarEstadoPedido("+p.id_pedido+",this.value)\"><option value=\"pendiente\""+(p.estado_pedido==="pendiente"?" selected":"")+">Pendiente</option><option value=\"en_proceso\""+(p.estado_pedido==="en_proceso"?" selected":"")+">En Proceso</option><option value=\"completado\""+(p.estado_pedido==="completado"?" selected":"")+">Completado</option><option value=\"cancelado\""+(p.estado_pedido==="cancelado"?" selected":"")+">Cancelado</option></select></td><td>$"+Number(p.total||0).toFixed(2)+"</td><td class=\"acciones-celda\"><button class=\"btn-icon btn-editar\" onclick=\"editarPedido("+p.id_pedido+")\" title=\"Editar\"><i class=\"fas fa-edit\"></i></button><button class=\"btn-icon btn-eliminar\" onclick=\"eliminarPedido("+p.id_pedido+")\" title=\"Eliminar\"><i class=\"fas fa-trash\"></i></button></td>";tb.appendChild(tr);});actualizarSelPedidos();};
+window.editarPedido=(id)=>{const p=pedidosCache.find(x=>x.id_pedido===id);if(!p)return;let m={};try{m=JSON.parse(p.notas||"{}");}catch{m={detalle:p.notas};}document.getElementById("pedido_id_edit").value=p.id_pedido;document.getElementById("nombre_cliente_pedido").value=m.cliente||p.cliente_nombre||"";document.getElementById("empleados_pedido").value=m.empleados||"";document.getElementById("fecha_inicio_pedido").value=m.inicio||"";document.getElementById("fecha_entrega_pedido").value=p.fecha_entrega?p.fecha_entrega.split("T")[0]:"";document.getElementById("estado_pedido").value=p.estado_pedido||"pendiente";document.getElementById("total_pedido").value=p.total||0;document.getElementById("sena_pedido").value=m.sena||0;calcularSaldoPedido();document.getElementById("direccion_envio").value=p.direccion_envio||"";document.getElementById("notas_pedido").value=m.detalle||"";const pagos=(p.metodo_pago||"").split(",").map(s=>s.trim());document.querySelectorAll("#metodos-pago-checks input").forEach(c=>c.checked=pagos.includes(c.value));document.getElementById("btn-submit-pedido").textContent="Actualizar Pedido";const box=document.getElementById("formulario-pedido-container");box.style.display="block";box.scrollIntoView({behavior:"smooth"});};
+window.cambiarEstadoPedido=async(id,est)=>{const p=pedidosCache.find(x=>x.id_pedido===id);if(!p)return;await fetch(API_URL+"/pedidos/"+id,{method:"PUT",headers:getAuthHeader(),body:JSON.stringify({...p,estado_pedido:est,fecha_entrega:p.fecha_entrega?p.fecha_entrega.split("T")[0]:null})});cargarPedidos();};
+window.eliminarPedido=async(id)=>{if(!confirm("¿Eliminar pedido #"+id+"?"))return;await fetch(API_URL+"/pedidos/"+id,{method:"DELETE",headers:getAuthHeader()});cargarPedidos();};
+window.toggleTodosPedidos=(el)=>{document.querySelectorAll(".chk-pedido").forEach(c=>c.checked=el.checked);actualizarSelPedidos();};
+window.actualizarSelPedidos=()=>{const sel=[...document.querySelectorAll(".chk-pedido:checked")];const bar=document.getElementById("acciones-multiples-pedidos");if(bar)bar.style.display=sel.length?"flex":"none";const cnt=document.getElementById("count-sel-pedidos");if(cnt)cnt.textContent=sel.length;};
+window.deseleccionarTodosPedidos=()=>{const all=document.getElementById("check-all-pedidos");if(all)all.checked=false;toggleTodosPedidos({checked:false});};
+window.eliminarPedidosSeleccionados=async()=>{const ids=[...document.querySelectorAll(".chk-pedido:checked")].map(c=>c.value);if(!ids.length||!confirm("¿Eliminar "+ids.length+" pedidos?"))return;for(const id of ids)await fetch(API_URL+"/pedidos/"+id,{method:"DELETE",headers:getAuthHeader()});cargarPedidos();};
 
-  function guardarPedido(e) {
-    e.preventDefault();
-    const form = e.target;
-    const btnSubmit = form.querySelector('button[type="submit"]');
-    const textoOriginal = btnSubmit.innerHTML;
-    btnSubmit.disabled = true;
-    btnSubmit.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Guardando...';
-
-    const clienteNombre = document.getElementById("nombre_cliente_pedido").value.trim();
-    const empleados = document.getElementById("empleados_pedido").value.trim();
-    const fechaInicio = document.getElementById("fecha_inicio_pedido").value;
-    const modalidad = document.getElementById("modalidad_pago").value;
-    const detalle = document.getElementById("notas_pedido").value.trim();
-
-    // Empaquetamos los metadatos extra en notas para no romper el esquema SQL
-    const notasCompletas = JSON.stringify({
-      cliente: clienteNombre,
-      empleados: empleados,
-      inicio: fechaInicio,
-      modalidad: modalidad,
-      detalle: detalle,
-    });
-
-    const usuarioEncontrado = usuariosCache.find(
-      (u) => u.nombre_usuario.toLowerCase() === clienteNombre.toLowerCase()
-    );
-
-    const pedidoData = {
-      id_cliente: usuarioEncontrado ? usuarioEncontrado.id_usuario : null,
-      estado_pedido: document.getElementById("estado_pedido").value,
-      total: Number.parseFloat(document.getElementById("total_pedido").value),
-      metodo_pago: document.getElementById("metodo_pago").value,
-      fecha_entrega: document.getElementById("fecha_entrega").value,
-      direccion_envio: document.getElementById("direccion_envio").value.trim(),
-      notas: notasCompletas,
-    };
-
-    fetch(API_URL + "/pedidos", {
-      method: "POST",
-      headers: getAuthHeader(),
-      body: JSON.stringify(pedidoData),
-    })
-      .then(async (res) => {
-        const data = await res.json().catch(() => ({}));
-        if (!res.ok) throw new Error(data.error || data.message || "Error al crear pedido");
-        return data;
-      })
-      .then(() => {
-        alert("✅ Pedido creado exitosamente");
-        form.reset();
-        const box = document.getElementById("formulario-pedido-container"); if (box) box.style.display = "none"
-        cargarPedidos();
-      })
-      .catch((error) => alert("❌ " + error.message))
-      .finally(() => {
-        btnSubmit.disabled = false;
-        btnSubmit.innerHTML = textoOriginal;
-      });
-  }
-
-  function cargarPedidos() {
-    fetch(API_URL + "/pedidos", { headers: getAuthHeader() })
-      .then((r) => r.json())
-      .then((data) => {
-        const pedidos = Array.isArray(data) ? data : data.pedidos || [];
-        pedidosCache = pedidos;
-        actualizarDashboardResumen();
-        const contador = document.querySelector(".dashboard-card:nth-child(3) .count");
-        if (contador) contador.textContent = pedidos.length;
-
-        const tbody = document.querySelector("#lista-pedidos tbody");
-        if (!tbody) return;
-        tbody.innerHTML = "";
-
-        if (pedidos.length === 0) {
-          tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;">No hay pedidos registrados</td></tr>';
-          return;
-        }
-
-        pedidos.forEach((p) => {
-          let meta = {};
-          try { meta = JSON.parse(p.notas || "{}"); } catch { meta = { detalle: p.notas }; }
-
-          const cliente = meta.cliente || ("Cliente #" + (p.id_cliente || "S/R"));
-          const empleados = meta.empleados || "-";
-          const fInicio = meta.inicio ? new Date(meta.inicio).toLocaleDateString("es-AR") : "-";
-          const fEntrega = p.fecha_entrega ? new Date(p.fecha_entrega).toLocaleDateString("es-AR") : "-";
-          const pagoInfo = (p.metodo_pago || "-") + (meta.modalidad ? " (" + meta.modalidad + ")" : "");
-          const estado = p.estado_pedido || "pendiente";
-          const total = "$" + Number.parseFloat(p.total || 0).toFixed(2);
-
-          const badgeAvance = meta.avance
-            ? `<br><span style="color:#1b5e20;font-size:12px;">🔨 Avance: ${meta.avance}</span>`
-            : "";
-          const badgeMaterial = meta.material_faltante
-            ? `<br><span style="background:#ffebee;color:#c62828;padding:2px 6px;border-radius:4px;font-size:12px;font-weight:bold;">⚠️ FALTA MATERIAL: ${meta.material_faltante}</span>`
-            : "";
-
-          const tr = document.createElement("tr");
-          tr.innerHTML =
-            "<td>#" + p.id_pedido + "</td>" +
-            "<td><strong>" + cliente + "</strong><br><small>" + (meta.detalle || "") + "</small>" + badgeAvance + badgeMaterial + "</td>" +
-            "<td>" + empleados + "</td>" +
-    
-            "<td>Inicio: " + fInicio + "<br>Entrega: " + fEntrega + "</td>" +
-            "<td>" + pagoInfo + "</td>" +
-            '<td><select onchange="cambiarEstadoPedido(' + p.id_pedido + ', this.value, this)" style="padding:4px; border-radius:4px;">' +
-              '<option value="pendiente"' + (estado === "pendiente" ? " selected" : "") + ">Pendiente</option>" +
-              '<option value="en_proceso"' + (estado === "en_proceso" ? " selected" : "") + ">En Proceso</option>" +
-              '<option value="completado"' + (estado === "completado" ? " selected" : "") + ">Completado</option>" +
-              '<option value="cancelado"' + (estado === "cancelado" ? " selected" : "") + ">Cancelado</option>" +
-            "</select></td>" +
-            "<td>" + total + "</td>" +
-            '<td class="acciones-celda"><button class="btn-icon btn-editar" onclick="editarPedido(' + p.id_pedido + ')" title="Editar"><i class="fas fa-edit"></i></button><button class="btn-icon btn-eliminar" onclick="eliminarPedido(' + p.id_pedido + ')" title="Eliminar"><i class="fas fa-trash"></i></button></td>';
-          tbody.appendChild(tr);
-        });
-      })
-      .catch((err) => console.error("Error pedidos:", err));
-  }
-
-  window.cambiarEstadoPedido = (id, nuevoEstado, selectEl) => {
-    const pedidoActual = pedidosCache.find((p) => p.id_pedido === id);
-    if (!pedidoActual) return;
-
-    let notasActualizadas = pedidoActual.notas || "";
-
-    // Validar si se marca completado antes de la fecha prevista
-    if (nuevoEstado === "completado" && pedidoActual.fecha_entrega) {
-      const hoy = new Date().toISOString().split("T")[0];
-      const entregaPrevista = pedidoActual.fecha_entrega.split("T")[0];
-      if (hoy < entregaPrevista) {
-        const anticipado = confirm(
-          "⚠️ La fecha de entrega prevista es el " + entregaPrevista + ". ¿Confirmas que el trabajo se entregó ANTES de la fecha prevista?"
-        );
-        if (!anticipado) {
-          selectEl.value = pedidoActual.estado_pedido;
-          return;
-        }
-        try {
-          const meta = JSON.parse(notasActualizadas || "{}");
-          meta.detalle = (meta.detalle || "") + " [Entregado antes de fecha prevista]";
-          notasActualizadas = JSON.stringify(meta);
-        } catch {}
-      }
-    }
-
-    fetch(API_URL + "/pedidos/" + id, {
-      method: "PUT",
-      headers: getAuthHeader(),
-      body: JSON.stringify({
-        id_cliente: pedidoActual.id_cliente,
-        estado_pedido: nuevoEstado,
-        total: pedidoActual.total,
-        metodo_pago: pedidoActual.metodo_pago,
-        notas: notasActualizadas,
-        direccion_envio: pedidoActual.direccion_envio,
-        fecha_entrega: pedidoActual.fecha_entrega ? pedidoActual.fecha_entrega.split("T")[0] : null,
-      }),
-    })
-      .then((res) => {
-        if (!res.ok) throw new Error("Error al actualizar estado");
-        alert("✅ Estado del pedido #" + id + " actualizado");
-        cargarPedidos();
-      })
-      .catch((error) => {
-        alert("❌ " + error.message);
-        cargarPedidos();
-      });
-  };
-
-  window.eliminarPedido = (id) => {
-    if (!confirm("¿Estás seguro de eliminar este pedido?")) return
-    fetch(API_URL + "/pedidos/" + id, {
-      method: "DELETE",
-      headers: getAuthHeader(),
-    })
-      .then((res) => {
-        if (!res.ok) throw new Error("Error al eliminar pedido")
-        alert("✅ Pedido eliminado")
-        cargarPedidos()
-      })
-      .catch((error) => alert("❌ " + error.message))
-  }
-
-  // ========== GESTIÓN DE PROVEEDORES ==========
+// ========== GESTIÓN DE PROVEEDORES ==========
   function cargarProveedores() {
     fetch(API_URL + "/proveedores", { headers: getAuthHeader() })
       .then((r) => {

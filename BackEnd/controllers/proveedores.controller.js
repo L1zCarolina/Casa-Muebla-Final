@@ -160,7 +160,7 @@
      */
     const updateSupplier = (req, res) => {
     const { id } = req.params
-    const { nombre_proveedor, contacto_nombre, contacto_telefono, contacto_email, direccion, notas, activo } = req.body
+    const { nombre_proveedor, contacto_nombre, contacto_telefono, contacto_email, direccion, tipo_material, notas, activo } = req.body
 
     // 🚨 VALIDACIÓN ESTRICTA - TODOS LOS CAMPOS REQUERIDOS
     const camposRequeridos = {
@@ -199,7 +199,7 @@
     const sql = `
         UPDATE proveedores 
         SET nombre_proveedor = ?, contacto_nombre = ?, contacto_telefono = ?, 
-            contacto_email = ?, direccion = ?, notas = ?, activo = ? 
+            contacto_email = ?, direccion = ?, tipo_material = COALESCE(?, tipo_material), notas = ?, activo = ? 
         WHERE id_proveedor = ?
     `
 
@@ -208,8 +208,7 @@
         contacto_nombre.trim(),
         contacto_telefono.trim(),
         contacto_email.trim(),
-        direccion.trim(),
-        notas.trim(),
+        direccion.trim(), tipo_material || null, notas.trim(),
         activo !== undefined ? activo : 1,
         id,
     ]
@@ -343,7 +342,7 @@
      */
     function isValidPhone(phone) {
     // Permite números, guiones, espacios y paréntesis
-    const phoneRegex = /^[\d\s\-$$$$]+$/
+    const phoneRegex = /^[-\d\s()+]+$/
     return phoneRegex.test(phone) && phone.length >= 8
     }
 

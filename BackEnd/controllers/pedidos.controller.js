@@ -6,7 +6,7 @@ const db = require("../db/db");
 
 // Para todos los pedidos
 const allOrders = (req, res) => {
-    const sql = "SELECT * FROM pedidos";
+    const sql = "SELECT p.*, COALESCE(c.nombre_cliente, u.nombre_usuario, 'Cliente') AS cliente_nombre FROM pedidos p LEFT JOIN clientes c ON p.id_cliente = c.id_cliente LEFT JOIN usuarios u ON c.id_usuario = u.id_usuario OR p.id_cliente = u.id_usuario ORDER BY p.id_pedido DESC";
     db.query(sql, (error, rows) => {
         if(error){
             return res.status(500).json({error : "ERROR: Intente mas tarde por favor"});
@@ -83,24 +83,7 @@ const storeOrder = (req, res) => {
 
 //// METODO PUT  ////
 // Para actualizar un pedido
-const updateOrder = (req, res) => {
-    const {id} = req.params;
-    const { id_cliente, estado_pedido, total, metodo_pago, notas, direccion_envio, fecha_entrega } = req.body;
-    const sql ="UPDATE pedidos SET id_cliente = ?, estado_pedido = ?, total = ?, metodo_pago = ?, notas = ?, direccion_envio = ?, fecha_entrega = ? WHERE id_pedido = ?";
-    db.query(sql,[ id_cliente, estado_pedido, total, metodo_pago || null, notas || null, direccion_envio || null, fecha_entrega || null, id], (error, result) => {
-        console.log(result);
-        if(error){
-            return res.status(500).json({error : "ERROR: Intente mas tarde por favor"});
-        }
-        if(result.affectedRows === 0){
-            return res.status(404).send({error : "ERROR: El pedido a modificar no existe"});
-        };
-        
-        const pedido = { id_pedido: id, id_cliente, estado_pedido, total, metodo_pago, notas, direccion_envio, fecha_entrega };
-
-        res.json(pedido);
-    });     
-};
+const updateOrder=(req,res)=>{const{id}=req.params;const{id_cliente,estado_pedido,total,metodo_pago,notas,direccion_envio,fecha_entrega}=req.body;const u=(cid)=>{db.query("UPDATE pedidos SET id_cliente=?,estado_pedido=?,total=?,metodo_pago=?,notas=?,direccion_envio=?,fecha_entrega=? WHERE id_pedido=?",[cid,estado_pedido||"pendiente",total||0,metodo_pago||null,notas||null,direccion_envio||null,fecha_entrega||null,id],(e,r)=>{if(e)return res.status(500).json({error:e.message});if(!r.affectedRows)return res.status(404).json({error:"No existe"});res.json({id_pedido:id,id_cliente:cid,estado_pedido,total,metodo_pago,notas,direccion_envio,fecha_entrega});});};if(!id_cliente)return u(null);db.query("SELECT id_cliente FROM clientes WHERE id_cliente=? OR id_usuario=?",[id_cliente,id_cliente],(e,r)=>{u(!e&&r.length?r[0].id_cliente:id_cliente);});};
 
 //// METODO DELETE ////
 const destroyOrder = (req, res) => {
