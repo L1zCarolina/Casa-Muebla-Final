@@ -694,21 +694,7 @@ document.addEventListener("DOMContentLoaded", () => {
       let datos = [];
       if (tipo === "usuarios") datos = usuariosCache;
       if (tipo === "pedidos") datos = pedidosCache;
-      if (tipo === "proveedores") {
-        const filas = document.querySelectorAll("#lista-proveedores tbody tr");
-        filas.forEach((tr) => {
-          const c = tr.querySelectorAll("td");
-          if (c.length >= 5) {
-            datos.push({
-              ID: c[0].innerText,
-              Proveedor: c[1].innerText.replace(/\n/g, " "),
-              Email: c[2].innerText,
-              Telefono: c[3].innerText,
-              Material: c[4].innerText,
-            });
-          }
-        });
-      }
+      if (tipo === "proveedores") { (window.proveedoresCache || []).forEach((p) => { const d = parsearNotasProv(p); datos.push({ ID: p.id_proveedor, Proveedor: p.nombre_proveedor, Contacto: p.contacto_nombre || "", Email: p.contacto_email || "", Telefono: p.contacto_telefono || "", Direccion: p.direccion || "", Materiales: d.materiales, Calificacion: d.calificacion, Observaciones: d.observaciones }); }); }
   
       if (!datos || datos.length === 0) {
         alert("No hay datos cargados para exportar en " + tipo);
@@ -940,128 +926,96 @@ window.deseleccionarTodosPedidos=()=>{const all=document.getElementById("check-a
 window.eliminarPedidosSeleccionados=async()=>{const ids=[...document.querySelectorAll(".chk-pedido:checked")].map(c=>c.value);if(!ids.length||!confirm("¿Eliminar "+ids.length+" pedidos?"))return;for(const id of ids)await fetch(API_URL+"/pedidos/"+id,{method:"DELETE",headers:getAuthHeader()});cargarPedidos();};
 
 // ========== GESTIÓN DE PROVEEDORES ==========
+  window.proveedoresCache = [];
+  let filtroCalifProv = "";
+  function parsearNotasProv(p) {
+    const n = p.notas || "";
+    const mat = n.match(/Materiales:\s*([^|]+)/)?.[1]?.trim() || p.tipo_material || "-";
+    const cal = n.match(/\|\s*([^|-]+)/)?.[1]?.trim() || "Bueno";
+    const obs = n.includes(" - ") ? n.split(" - ").slice(1).join(" - ").trim() : "";
+    return { materiales: mat, calificacion: cal, observaciones: obs };
+  }
   function cargarProveedores() {
     fetch(API_URL + "/proveedores", { headers: getAuthHeader() })
-      .then((r) => {
-        if (!r.ok) throw new Error("Error al cargar proveedores")
-        return r.json()
-      })
+      .then((r) => r.json())
       .then((data) => {
-        const proveedores = Array.isArray(data) ? data : data.proveedores || []
-        const contador = document.querySelector(".dashboard-card:nth-child(4) .count")
-        if (contador) contador.textContent = proveedores.length
-
-        const tbody = document.querySelector("#lista-proveedores tbody")
-        if (!tbody) return
-        tbody.innerHTML = ""
-
-        if (proveedores.length === 0) {
-          tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;">No hay proveedores registrados</td></tr>'
-          return
-        }
-
-        proveedores.forEach((prov) => {
-          const tr = document.createElement("tr")
-          tr.innerHTML =
-            "<td>" + prov.id_proveedor + "</td>" +
-            "<td><strong>" + prov.nombre_proveedor + "</strong><br><small>Contacto: " + (prov.contacto_nombre || "-") + "</small></td>" +
-            "<td>" + (prov.contacto_email || "-") + "</td>" +
-            "<td>" + (prov.contacto_telefono || "-") + "</td>" +
-            '<td>'+((prov.notas||"").match(/Materiales:\s*([^|]+)/)?.[1]?.trim()||prov.tipo_material||"-")+"</td><td>"+((prov.notas||"").match(/\|\s*([^|-]+)/)?.[1]?.trim()||"-")+"</td><td>"+((prov.notas||"").includes(" - ")?(prov.notas||"").split(" - ").slice(1).join(" - ").trim():"-")+"</td>" +
-            '<td class="acciones-celda"><button class="btn-icon btn-editar" onclick="editarProveedor(' + prov.id_proveedor + ')" title="Editar"><i class="fas fa-edit"></i></button><button class="btn-icon btn-eliminar" onclick="eliminarProveedor(' + prov.id_proveedor + ')" title="Eliminar"><i class="fas fa-trash"></i></button></td>'
-          tbody.appendChild(tr)
-        })
-      })
-      .catch((error) => {
-        console.error("Error cargando proveedores:", error)
-      })
+        const lista = Array.isArray(data) ? data : data.proveedores || [];
+        window.proveedoresCache = lista;
+        const cnt = document.querySelector(".dashboard-card:nth-child(4) .count");
+        if (cnt) cnt.textContent = lista.length;
+        renderizarProveedores();
+      });
   }
-
-  window.toggleFormSeccion = (boxId) => {
-    const box = document.getElementById(boxId);
-    if (!box) return;
-    box.style.display = box.style.display === "none" ? "block" : "none";
+  function renderizarProveedores() {
+    const q = (document.getElementById("buscar-proveedor")?.value || "").toLowerCase();
+    const filtrados = window.proveedoresCache.filter((p) => {
+      const d = parsearNotasProv(p);
+      const okQ = !q || [p.nombre_proveedor, p.contacto_nombre, d.materiales, d.observaciones].join(" ").toLowerCase().includes(q);
+      const okC = !filtroCalifProv || d.calificacion === filtroCalifProv;
+      return okQ && okC;
+    });
+    const tbody = document.querySelector("#lista-proveedores tbody");
+    const cards = document.getElementById("proveedores-cards");
+    if (tbody) tbody.innerHTML = filtrados.length ? "" : '<tr><td colspan="9" style="text-align:center;">Sin proveedores</td></tr>';
+    if (cards) cards.innerHTML = "";
+    filtrados.forEach((p) => {
+      const d = parsearNotasProv(p);
+      if (tbody) {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `<td style="text-align:center;"><input type="checkbox" class="prov-chk" value="${p.id_proveedor}" onchange="actualizarSelProv()"></td><td>${p.id_proveedor}</td><td ondblclick="edicionRapidaProv(${p.id_proveedor},'nombre_proveedor',this)"><strong>${p.nombre_proveedor}</strong><br><small>${p.contacto_nombre || "-"}</small></td><td>${p.contacto_email || "-"}</td><td ondblclick="edicionRapidaProv(${p.id_proveedor},'contacto_telefono',this)">${p.contacto_telefono || "-"}</td><td>${d.materiales}</td><td>${d.calificacion}</td><td>${d.observaciones || "-"}</td><td class="acciones-celda"><button class="btn-icon btn-editar" onclick="editarProveedor(${p.id_proveedor})"><i class="fas fa-edit"></i></button><button class="btn-icon btn-eliminar" onclick="eliminarProveedor(${p.id_proveedor})"><i class="fas fa-trash"></i></button></td>`;
+        tbody.appendChild(tr);
+      }
+      if (cards) cards.innerHTML += `<div class="panel-card" style="padding:16px;"><h4>${p.nombre_proveedor}</h4><p><small>${p.contacto_nombre || "-"} | ${p.contacto_telefono || "-"}</small></p><p><strong>Materiales:</strong> ${d.materiales}</p><p><strong>Calificación:</strong> ${d.calificacion}</p><p><small>${d.observaciones || ""}</small></p></div>`;
+    });
+    actualizarSelProv();
+  }
+  window.editarProveedor = (id) => {
+    const p = window.proveedoresCache.find((x) => x.id_proveedor === id);
+    if (!p) return;
+    const d = parsearNotasProv(p);
+    const form = document.getElementById("formulario-proveedor");
+    form.dataset.editId = id;
+    document.getElementById("nombre_proveedor").value = p.nombre_proveedor || "";
+    document.getElementById("contacto_nombre").value = p.contacto_nombre || "";
+    document.getElementById("email_proveedor").value = p.contacto_email || "";
+    document.getElementById("telefono_proveedor").value = p.contacto_telefono || "";
+    document.getElementById("direccion_proveedor").value = p.direccion || "";
+    document.getElementById("notas_proveedor").value = d.observaciones || "";
+    document.getElementById("calificacion_proveedor").value = d.calificacion || "Bueno";
+    const mats = d.materiales.split(",").map((s) => s.trim().toLowerCase());
+    document.querySelectorAll("#materiales-checkboxes input").forEach((cb) => { cb.checked = mats.includes(cb.value.toLowerCase()); });
+    document.getElementById("titulo-form-proveedor").textContent = "Editar Proveedor #" + id;
+    document.getElementById("btn-submit-proveedor").innerHTML = '<i class="fas fa-save"></i> Actualizar Proveedor';
+    const box = document.getElementById("form-proveedor-box");
+    box.style.display = "block";
+    box.scrollIntoView({ behavior: "smooth" });
   };
-
   function guardarProveedor(e) {
     e.preventDefault();
     const form = e.target;
-    const btnSubmit = form.querySelector('button[type="submit"]');
-    const textoOriginal = btnSubmit.innerHTML;
-    btnSubmit.disabled = true;
-    btnSubmit.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Guardando...';
-
-    const materialesMarcados = Array.from(
-      document.querySelectorAll("#materiales-checkboxes input:checked")
-    ).map((cb) => cb.value);
-
-    if (materialesMarcados.length === 0) {
-      alert("Selecciona al menos un tipo de material");
-      btnSubmit.disabled = false;
-      btnSubmit.innerHTML = textoOriginal;
-      return;
-    }
-
-    // Compatibilidad con el ENUM de TiDB ('madera','metal','vidrio','textil','otro')
-    const enumPermitidos = ["madera", "metal", "vidrio", "textil"];
-    const primerLower = materialesMarcados[0].toLowerCase();
-    const tipoEnum = materialesMarcados.length === 1 && enumPermitidos.includes(primerLower) ? primerLower : "otro";
-
-    const calificacion = document.getElementById("calificacion_proveedor").value;
+    const editId = form.dataset.editId;
+    const mats = Array.from(document.querySelectorAll("#materiales-checkboxes input:checked")).map((c) => c.value);
+    if (!mats.length) return alert("Selecciona al menos un material");
+    const permitidos = ["madera", "metal", "vidrio", "textil"];
+    const tipoEnum = mats.length === 1 && permitidos.includes(mats[0].toLowerCase()) ? mats[0].toLowerCase() : "otro";
+    const cal = document.getElementById("calificacion_proveedor").value;
     const obs = document.getElementById("notas_proveedor").value.trim();
-    const detalleCompleto = "Materiales: " + materialesMarcados.join(", ") + " | " + calificacion + (obs ? " - " + obs : "");
-
-    const proveedorData = {
-      nombre_proveedor: document.getElementById("nombre_proveedor").value.trim(),
-      contacto_nombre: document.getElementById("contacto_nombre").value.trim(),
-      contacto_email: document.getElementById("email_proveedor").value.trim(),
-      contacto_telefono: document.getElementById("telefono_proveedor").value.trim(),
-      direccion: document.getElementById("direccion_proveedor").value.trim(),
-      tipo_material: tipoEnum,
-      notas: detalleCompleto,
-    };
-
-    fetch(API_URL + "/proveedores", {
-      method: "POST",
-      headers: getAuthHeader(),
-      body: JSON.stringify(proveedorData),
-    })
-      .then(async (res) => {
-        const data = await res.json().catch(() => ({}));
-        if (!res.ok) throw new Error(data.error || data.message || "Error al guardar proveedor");
-        return data;
-      })
-      .then(() => {
-        alert("✅ Proveedor agregado exitosamente");
-        form.reset();
-        const box = document.getElementById("formulario-proveedor-container");
-        if (box) box.style.display = "none";
-        cargarProveedores();
-      })
-      .catch((error) => {
-        console.error("Error:", error);
-        alert("❌ " + error.message);
-      })
-      .finally(() => {
-        btnSubmit.disabled = false;
-        btnSubmit.innerHTML = textoOriginal;
-      });
+    const body = { nombre_proveedor: document.getElementById("nombre_proveedor").value.trim(), contacto_nombre: document.getElementById("contacto_nombre").value.trim(), contacto_email: document.getElementById("email_proveedor").value.trim(), contacto_telefono: document.getElementById("telefono_proveedor").value.trim(), direccion: document.getElementById("direccion_proveedor").value.trim(), tipo_material: tipoEnum, notas: "Materiales: " + mats.join(", ") + " | " + cal + (obs ? " - " + obs : "") };
+    fetch(API_URL + "/proveedores" + (editId ? "/" + editId : ""), { method: editId ? "PUT" : "POST", headers: getAuthHeader(), body: JSON.stringify(body) })
+      .then(async (r) => { const d = await r.json().catch(() => ({})); if (!r.ok) throw new Error(d.error || "Error al guardar"); })
+      .then(() => { alert(editId ? "✅ Proveedor actualizado" : "✅ Proveedor agregado"); form.reset(); delete form.dataset.editId; document.getElementById("form-proveedor-box").style.display = "none"; cargarProveedores(); })
+      .catch((err) => alert("❌ " + err.message));
   }
-
-  window.eliminarProveedor = (id) => {
-    if (!confirm("¿Estás seguro de eliminar este proveedor?")) return
-    fetch(API_URL + "/proveedores/" + id, {
-      method: "DELETE",
-      headers: getAuthHeader(),
-    })
-      .then((res) => {
-        if (!res.ok) throw new Error("Error al eliminar proveedor")
-        alert("✅ Proveedor eliminado")
-        cargarProveedores()
-      })
-      .catch((error) => alert("❌ " + error.message))
-  }
-
+  window.eliminarProveedor = (id) => { if (!confirm("¿Eliminar proveedor?")) return; fetch(API_URL + "/proveedores/" + id, { method: "DELETE", headers: getAuthHeader() }).then(() => cargarProveedores()); };
+  window.edicionRapidaProv=(id,campo,td)=>{if(td.querySelector("input"))return;const p=window.proveedoresCache.find(x=>x.id_proveedor===id);if(!p)return;const orig=td.innerHTML,val=p[campo]||"";td.innerHTML=`<input type="text" value="${val}" style="width:100%;padding:4px;border:1px solid #d96b27;border-radius:4px;">`;const inp=td.querySelector("input");inp.focus();const save=()=>{const nv=inp.value.trim();if(!nv||nv===val){td.innerHTML=orig;return;}fetch(API_URL+"/proveedores/"+id,{method:"PUT",headers:getAuthHeader(),body:JSON.stringify({...p,[campo]:nv})}).then(()=>cargarProveedores());};inp.onblur=save;inp.onkeydown=e=>{if(e.key==="Enter")inp.blur();if(e.key==="Escape")td.innerHTML=orig;};};
+  window.actualizarSelProv = () => { const chks = Array.from(document.querySelectorAll(".prov-chk:checked")); const box = document.getElementById("acciones-masivas-prov"); const btn = document.getElementById("btn-eliminar-masivo-prov"); if (box && btn) { box.style.display = chks.length ? "flex" : "none"; btn.textContent = "Eliminar (" + chks.length + ")"; } };
+  document.getElementById("buscar-proveedor")?.addEventListener("input", renderizarProveedores);
+  document.querySelectorAll(".btn-filtro-prov").forEach((b) => b.addEventListener("click", () => { filtroCalifProv = b.dataset.calif; document.querySelectorAll(".btn-filtro-prov").forEach((x) => x.style.background = x === b ? "#d96b27" : "#adb5bd"); renderizarProveedores(); }));
+  document.getElementById("btn-limpiar-prov")?.addEventListener("click", () => { document.getElementById("buscar-proveedor").value = ""; filtroCalifProv = ""; document.querySelectorAll(".btn-filtro-prov").forEach((x, i) => x.style.background = i === 0 ? "#d96b27" : "#adb5bd"); renderizarProveedores(); });
+  document.getElementById("selectAllProveedores")?.addEventListener("change", (e) => { document.querySelectorAll(".prov-chk").forEach((c) => c.checked = e.target.checked); actualizarSelProv(); });
+  document.getElementById("btn-cancelar-masivo-prov")?.addEventListener("click", () => { document.querySelectorAll(".prov-chk,#selectAllProveedores").forEach((c) => c.checked = false); actualizarSelProv(); });
+  document.getElementById("btn-eliminar-masivo-prov")?.addEventListener("click", async () => { const ids = Array.from(document.querySelectorAll(".prov-chk:checked")).map((c) => c.value); if (!ids.length || !confirm("¿Eliminar " + ids.length + " proveedor(es)?")) return; await Promise.all(ids.map((id) => fetch(API_URL + "/proveedores/" + id, { method: "DELETE", headers: getAuthHeader() }))); cargarProveedores(); });
+  document.getElementById("btn-vista-proveedores")?.addEventListener("click", (e) => { const c = document.getElementById("proveedores-cards"); const t = document.getElementById("proveedores-tabla-wrap"); const isC = c.style.display === "grid"; c.style.display = isC ? "none" : "grid"; t.style.display = isC ? "block" : "none"; e.currentTarget.innerHTML = isC ? '<i class="fas fa-th-large"></i> Vista Cards' : '<i class="fas fa-table"></i> Vista Tabla'; });
   // ========== DASHBOARD DINÁMICO ==========
   function actualizarDashboardResumen() {
     const pendingList = document.querySelector(".pending-list")
@@ -1325,7 +1279,7 @@ function configurarPerfilAdmin() {
     const pares = [
       { btnAbrir: "btn-nuevo-usuario", btnCerrar: "btn-cancelar-usuario", box: "formulario-usuario-container", form: "formulario-usuario" },
       { btnAbrir: "btn-nuevo-pedido", btnCerrar: "btn-cancelar-pedido", box: "formulario-pedido-container", form: "formulario-pedido" },
-      { btnAbrir: "btn-nuevo-proveedor", btnCerrar: "btn-cancelar-proveedor", box: "formulario-proveedor-container", form: "formulario-proveedor" },
+      { btnAbrir: "btn-nuevo-proveedor", btnCerrar: "btn-cancelar-proveedor", box: "form-proveedor-box", form: "formulario-proveedor" },
     ];
   
     pares.forEach(({ btnAbrir, btnCerrar, box, form }) => {
