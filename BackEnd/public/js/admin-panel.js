@@ -309,8 +309,49 @@ document.addEventListener("DOMContentLoaded", () => {
       const tr = document.createElement("tr")
       tr.style.borderBottom = "1px solid #eee"
 
-      tr.innerHTML = "<td><input type=\"checkbox\" class=\"usuario-chk\" value=\""+u.id_usuario+"\" onchange=\"actualizarSelUsuarios()\"></td><td>"+u.id_usuario+"</td><td><img src=\""+(u.foto_perfil||"./images/logo sin fondo.png")+"\" onerror=\"this.src='./images/logo sin fondo.png'\" style=\"width:38px;height:38px;border-radius:50%;object-fit:cover;border:2px solid #e67e22;\"></td><td ondblclick=\"edicionRapidaUsuario("+u.id_usuario+",'nombre_usuario',this)\" style=\"cursor:pointer;\">"+u.nombre_usuario+"</td><td>"+u.email_usuario+"</td><td ondblclick=\"edicionRapidaUsuario("+u.id_usuario+",'rol',this)\" style=\"text-transform:capitalize;font-weight:600;cursor:pointer;\">"+u.rol+"</td><td class=\"acciones-celda\"><button class=\"btn-icon btn-editar\" onclick=\"editarUsuario("+u.id_usuario+")\"><i class=\"fas fa-edit\"></i></button><button class=\"btn-icon btn-eliminar\" onclick=\"eliminarUsuario("+u.id_usuario+")\"><i class=\"fas fa-trash\"></i></button></td>";
-          tbody.appendChild(tr)
+      tr.innerHTML = `
+        <td style="text-align: center;">
+          <input type="checkbox" class="producto-checkbox" value="${producto.id_producto}" onchange="actualizarSeleccion()">
+        </td>
+        <td style="font-weight: bold;">${producto.id_producto}</td>
+        <td style="text-align: center;">
+          ${
+            producto.imagen_producto
+              ? `<img src="${getImgUrl(producto.imagen_producto)}" 
+                  alt="Imagen" 
+                  style="width: 50px; height: 50px; object-fit: cover; border-radius: 5px; cursor: pointer;"
+                  onclick="mostrarImagenGrande('${getImgUrl(producto.imagen_producto)}')">`
+              : '<span style="color: #999; font-size: 12px;">Sin imagen</span>'
+          }
+        </td>
+        <td style="font-weight: 500;">${producto.nombre_producto}</td>
+        <td style="font-size: 13px; color: #666;" title="${producto.descripcion_producto}">
+          ${
+            producto.descripcion_producto?.length > 50
+              ? producto.descripcion_producto.substring(0, 50) + "..."
+              : producto.descripcion_producto || "Sin descripción"
+          }
+        </td>
+        <td style="color: #e8491d; font-weight: bold;">$${Number.parseFloat(producto.precio).toLocaleString("es-AR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) }</td>
+        <td style="text-align: center;">
+          <span style="background: ${producto.stock > 10 ? "#d4edda" : producto.stock > 0 ? "#fff3cd" : "#f8d7da"}; 
+                      color: ${producto.stock > 10 ? "#155724" : producto.stock > 0 ? "#856404" : "#721c24"}; 
+                      padding: 2px 8px; border-radius: 12px; font-size: 12px;">
+            ${producto.stock}
+          </span>
+        </td>
+        <td>${obtenerNombreCategoria(producto.id_categoria,producto.nombre_categoria)}</td>
+        <td style="text-align: center;">
+          <button class="btn-icon btn-editar" onclick="editarProducto(${producto.id_producto})" title="Editar producto">
+            <i class="fas fa-edit"></i>
+          </button>
+          <button class="btn-icon btn-eliminar" onclick="eliminarProducto(${producto.id_producto})" title="Eliminar producto">
+            <i class="fas fa-trash"></i>
+          </button>
+        </td>
+      `
+
+      tbody.appendChild(tr)
     })
 
     actualizarBotonEliminarMultiples()
