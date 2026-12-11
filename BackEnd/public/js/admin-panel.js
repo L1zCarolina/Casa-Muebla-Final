@@ -918,6 +918,7 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   // ========== GESTIÓN DE PEDIDOS ==========
+var pedidosCache = pedidosCache || [];
 window.cargarSugerenciasPedido=async()=>{try{const[ru,rp]=await Promise.all([fetch(API_URL+"/usuarios",{headers:getAuthHeader()}).then(r=>r.json()),fetch(API_URL+"/productos",{headers:getAuthHeader()}).then(r=>r.json())]);const us=Array.isArray(ru)?ru:ru.usuarios||[];const dl=document.getElementById("lista-empleados-sugeridos");if(dl)dl.innerHTML=us.filter(u=>(u.rol||"").toLowerCase()!=="cliente").map(u=>"<option value=\""+(u.nombre_usuario||u.nombre)+"\">").join("");const ps=Array.isArray(rp)?rp:rp.productos||[];const sp=document.getElementById("sel-producto-pedido");if(sp)sp.innerHTML="<option value=\"\">+ Sumar producto del catálogo...</option>"+ps.map(p=>"<option value=\""+p.nombre_producto+"\" data-precio=\""+(p.precio||0)+"\">"+p.nombre_producto+" ($"+Number(p.precio||0).toFixed(2)+")</option>").join("");}catch{}};
 window.agregarProductoAPedido=()=>{const sp=document.getElementById("sel-producto-pedido");const opt=sp.options[sp.selectedIndex];if(!opt||!opt.value)return;const det=document.getElementById("notas_pedido");det.value=det.value?det.value+", "+opt.value:opt.value;const tot=document.getElementById("total_pedido");tot.value=((parseFloat(tot.value)||0)+(parseFloat(opt.dataset.precio)||0)).toFixed(2);calcularSaldoPedido();sp.value="";};
 

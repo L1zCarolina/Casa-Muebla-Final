@@ -6,7 +6,7 @@ const db = require("../db/db");
 
 // Para todos los pedidos
 const allOrders = (req, res) => {
-    const sql = "SELECT p.*, COALESCE(c.nombre_cliente, u.nombre_usuario, 'Cliente') AS cliente_nombre FROM pedidos p LEFT JOIN clientes c ON p.id_cliente = c.id_cliente LEFT JOIN usuarios u ON c.id_usuario = u.id_usuario OR p.id_cliente = u.id_usuario ORDER BY p.id_pedido DESC";
+    const sql = "SELECT * FROM pedidos ORDER BY id_pedido DESC";
     db.query(sql, (error, rows) => {
         if(error){
             return res.status(500).json({error : "ERROR: Intente mas tarde por favor"});
