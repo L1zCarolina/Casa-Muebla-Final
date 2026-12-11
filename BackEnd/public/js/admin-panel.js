@@ -1161,7 +1161,7 @@ function configurarPerfilAdmin() {
   const inEmail = document.getElementById("editar-email");
 
   if (nombreEl) nombreEl.textContent = u.nombre_usuario || "Administrador";
-  if (emailEl) emailEl.textContent = u.email_usuario || "";
+  if (emailEl) { const sp=emailEl.querySelector("span"); if(sp) sp.textContent=u.email_usuario||""; else emailEl.textContent=u.email_usuario||""; emailEl.href=u.email_usuario?"mailto:"+u.email_usuario:"#"; }
   if (rolEl) rolEl.textContent = `Rol: ${u.rol || "admin"}`;
   if (inNombre) inNombre.value = u.nombre_usuario || "";
   if (inEmail) inEmail.value = u.email_usuario || ""; const inTel=document.getElementById("editar-telefono"); if(inTel) inTel.value=u.telefono||""; const actualizarLinkWA=(tel)=>{const a=document.getElementById("link-whatsapp-admin"),s=document.getElementById("telefono-admin-txt");if(!a||!s)return;const num=(tel||"").replace(/\D/g,"");if(num){a.href="https://wa.me"+num;s.textContent=tel;a.style.display="inline-block";}else{a.style.display="none";}}; actualizarLinkWA(u.telefono);
@@ -1216,7 +1216,7 @@ function configurarPerfilAdmin() {
           u = { ...u, nombre_usuario, email_usuario, telefono }; actualizarLinkWA(telefono);
           localStorage.setItem("usuario", JSON.stringify(u));
           if (nombreEl) nombreEl.textContent = nombre_usuario;
-          if (emailEl) emailEl.textContent = email_usuario;
+          if (emailEl) { const sp=emailEl.querySelector("span"); if(sp) sp.textContent=email_usuario; else emailEl.textContent=email_usuario; emailEl.href="mailto:"+email_usuario; }
           const headerNom = document.getElementById("nombre-usuario");
           if (headerNom) headerNom.textContent = nombre_usuario.split(" ")[0];
           alert("✅ Datos actualizados correctamente");
