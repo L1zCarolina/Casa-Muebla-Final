@@ -908,7 +908,6 @@ var pedidosCache = pedidosCache || [];
 var vistaCardsPedidos=localStorage.getItem('vistaPedidos')==='cards';
 window.aplicarVistaPedidos=()=>{const b=document.getElementById("btn-vista-pedidos");if(b)b.innerHTML=vistaCardsPedidos?"<i class=\x27fas fa-table\x27></i> Vista Tabla":"<i class=\x27fas fa-th-large\x27></i> Vista Cards";const l=document.getElementById("lista-pedidos");const c=document.getElementById("cards-pedidos");if(l)l.style.display=vistaCardsPedidos?"none":"block";if(c)c.style.display=vistaCardsPedidos?"grid":"none";};
 window.toggleVistaPedidos=()=>{vistaCardsPedidos=!vistaCardsPedidos;localStorage.setItem('vistaPedidos',vistaCardsPedidos?'cards':'tabla');aplicarVistaPedidos();};
-/*OLD_TV*/const b=document.getElementById("btn-vista-pedidos");if(b)b.innerHTML=vistaCardsPedidos?"<i class=\"fas fa-table\"></i> Vista Tabla":"<i class=\"fas fa-th-large\"></i> Vista Cards";document.getElementById("lista-pedidos").style.display=vistaCardsPedidos?"none":"block";document.getElementById("cards-pedidos").style.display=vistaCardsPedidos?"grid":"none";};
 
 const fmtPesos=(n)=>"$ "+Number(n||0).toLocaleString("es-AR",{minimumFractionDigits:2,maximumFractionDigits:2});
 
