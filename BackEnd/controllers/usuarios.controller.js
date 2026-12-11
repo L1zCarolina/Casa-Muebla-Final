@@ -322,7 +322,7 @@ const updatePartialUser = (req, res) => {
   db.query(sql, values, (error, result) => {
     if (error) return res.status(500).json({ error: "Error al actualizar parcialmente" });
     if (result.affectedRows === 0) return res.status(404).json({ error: "Usuario no encontrado" });
-    res.json({ message: "Usuario actualizado parcialmente", id_usuario });
+    res.json({ message: "Usuario actualizado parcialmente", id_usuario, ...(nombre_usuario && { nombre_usuario }), ...(email_usuario && { email_usuario }), ...(foto_perfil && { foto_perfil }) });
   });
 };
 

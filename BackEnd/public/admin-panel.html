@@ -79,7 +79,7 @@
                         <h1>Gestión del Sistema</h1>
                     </div>
                     
-                    <button id="btn-logout" class="boton-logout">
+                    <div style="display:flex;align-items:center;gap:12px;"><div id="btn-header-perfil" title="Ir a Mi Perfil" style="display:flex;align-items:center;gap:8px;cursor:pointer;background:#fff;padding:5px 12px;border-radius:25px;border:1px solid #ddd;"><img id="header-avatar" src="./images/logo sin fondo.png" style="width:32px;height:32px;border-radius:50%;object-fit:cover;border:2px solid #d96b27;"><span id="nombre-usuario" style="font-weight:600;color:#333;font-size:14px;">Admin</span></div><button id="btn-logout" class="boton-logout">
                         <i class="fas fa-sign-out-alt"></i> Cerrar Sesión
                     </button>
                 </div>
@@ -126,9 +126,7 @@
                             </div>
                             <div class="dashboard-card">
                                 <i class="fas fa-truck"></i>
-                                <h3>Proveedores</h3>
-                                <p class="count">0</p>
-                            </div>
+                                <h3>Proveedores</h3><p class="count">0</p></div><div class="dashboard-card"><i class="fas fa-dollar-sign"></i><h3>Ingresos Totales</h3><p class="count" id="dash-ingresos">$0</p><small id="dash-saldo" style="color:#d96b27;font-weight:600;">Por cobrar: $0</small></div><div class="dashboard-card"><i class="fas fa-exclamation-triangle"></i><h3>Stock Bajo (&le;10)</h3><p class="count" id="dash-stock-bajo">0</p><small style="color:#666;">Productos a reponer</small></div>
                         </div>
                         
                         <div class="dashboard-summary">
@@ -168,6 +166,7 @@
                         </div>
                     </div>
                     
+                    <div class="panel-section" id="mi-perfil"><h2>Mi Perfil</h2><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px;margin-top:15px;"><div class="summary-card" style="text-align:center;"><img id="foto-perfil" src="./images/logo sin fondo.png" style="width:110px;height:110px;border-radius:50%;object-fit:cover;border:3px solid #d96b27;margin-bottom:10px;"><h3 id="nombre-admin">Administrador</h3><p id="email-admin" style="color:#666;font-size:14px;"></p><p id="rol-admin" style="color:#d96b27;font-weight:bold;margin:6px 0 14px;"></p><label for="nueva-foto" class="boton-panel" style="cursor:pointer;display:inline-block;"><i class="fas fa-camera"></i> Cambiar Foto</label><input type="file" id="nueva-foto" accept="image/*" style="display:none;"></div><div class="summary-card"><h3>Datos Personales</h3><form id="form-editar-perfil"><div class="form-group"><label>Nombre de Usuario *</label><input type="text" id="editar-nombre" required></div><div class="form-group"><label>Email *</label><input type="email" id="editar-email" required></div><button type="submit" class="boton-panel"><i class="fas fa-save"></i> Guardar Cambios</button></form><hr style="margin:18px 0;border:0;border-top:1px solid #eee;"><h3>Cambiar Contraseña (Opcional)</h3><form id="form-cambiar-password"><div class="form-group"><label>Contraseña Actual *</label><input type="password" id="password-actual" required></div><div class="form-group"><label>Nueva Contraseña *</label><input type="password" id="password-nueva" required></div><div class="form-group"><label>Confirmar Nueva *</label><input type="password" id="password-confirmar" required></div><button type="submit" class="boton-panel" style="background:#555;"><i class="fas fa-key"></i> Actualizar Contraseña</button></form></div></div></div>
                     <!-- Gestión de Usuarios -->
                     <div class="panel-section" id="usuarios"><div class="productos-header"><h2>Gestión de Usuarios</h2><div class="productos-controles"><button type="button" id="btn-toggle-vista-usuarios" onclick="toggleVistaUsuarios()" class="boton-panel" style="background-color:#6c757d;"><i class="fas fa-th-large"></i> Vista Cards</button><button type="button" onclick="exportarSeccionCSV('usuarios')" class="boton-panel" style="background-color:#28a745;"><i class="fas fa-file-csv"></i> Exportar Planilla</button><button type="button" id="btn-nuevo-usuario" onclick="abrirNuevoUsuario()" class="boton-panel"><i class="fas fa-plus"></i> Nuevo Usuario</button></div></div><div id="formulario-usuario-container" style="display:none;background:#f9f9f9;padding:22px;border-radius:8px;margin-bottom:20px;border:1px solid #ddd;"><h3 id="titulo-form-usuario" style="font-size:1.4rem;color:#d96b27;margin:0 0 18px 0;">Nuevo Usuario</h3><form id="formulario-usuario" class="panel-form">
                             <div class="form-group">

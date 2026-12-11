@@ -1017,40 +1017,8 @@ window.eliminarPedidosSeleccionados=async()=>{const ids=[...document.querySelect
   document.getElementById("btn-eliminar-masivo-prov")?.addEventListener("click", async () => { const ids = Array.from(document.querySelectorAll(".prov-chk:checked")).map((c) => c.value); if (!ids.length || !confirm("¿Eliminar " + ids.length + " proveedor(es)?")) return; await Promise.all(ids.map((id) => fetch(API_URL + "/proveedores/" + id, { method: "DELETE", headers: getAuthHeader() }))); cargarProveedores(); });
   document.getElementById("btn-vista-proveedores")?.addEventListener("click", (e) => { const c = document.getElementById("proveedores-cards"); const t = document.getElementById("proveedores-tabla-wrap"); const isC = c.style.display === "grid"; c.style.display = isC ? "none" : "grid"; t.style.display = isC ? "block" : "none"; e.currentTarget.innerHTML = isC ? '<i class="fas fa-th-large"></i> Vista Cards' : '<i class="fas fa-table"></i> Vista Tabla'; });
   // ========== DASHBOARD DINÁMICO ==========
-  function actualizarDashboardResumen() {
-    const pendingList = document.querySelector(".pending-list")
-    if (pendingList) {
-      const pendientes = pedidosCache.filter((p) => p.estado_pedido === "pendiente" || p.estado_pedido === "en_proceso")
-      if (pendientes.length === 0) {
-        pendingList.innerHTML = '<li><span class="pending-text">No hay pedidos pendientes</span></li>'
-      } else {
-        pendingList.innerHTML = pendientes.slice(0, 5).map((p) => {
-          const clienteObj = usuariosCache.find((u) => u.id_usuario === p.id_cliente)
-          const nombre = clienteObj ? clienteObj.nombre_usuario : "Cliente #" + p.id_cliente
-          return '<li><span class="pending-id">#' + p.id_pedido + '</span> <span class="pending-client">' + nombre + '</span> <span class="pending-status">' + p.estado_pedido + '</span></li>'
-        }).join("")
-      }
-    }
+  function actualizarDashboardResumen(){let ing=0,sal=0;pedidosCache.forEach(p=>{ing+=parseFloat(p.total||0);try{const m=JSON.parse(p.notas||"{}");sal+=parseFloat(m.saldo||0);}catch{}});const ei=document.getElementById("dash-ingresos"),es=document.getElementById("dash-saldo"),eb=document.getElementById("dash-stock-bajo");if(ei)ei.textContent="$"+ing.toLocaleString("es-AR",{minimumFractionDigits:2});if(es)es.textContent="Por cobrar: $"+sal.toLocaleString("es-AR",{minimumFractionDigits:2});if(eb)eb.textContent=productosData.filter(x=>Number(x.stock)<=10).length;const pl=document.querySelector(".pending-list");if(pl){const pend=pedidosCache.filter(p=>p.estado_pedido==="pendiente"||p.estado_pedido==="en_proceso");pl.innerHTML=pend.length?pend.slice(0,5).map(p=>{let m={};try{m=JSON.parse(p.notas||"{}");}catch{}const nom=m.cliente||"Pedido #"+p.id_pedido;return `<li style="cursor:pointer;" onclick="document.querySelector([data-section=pedidos]).click()"><span class="pending-id">#${p.id_pedido}</span> <span class="pending-client">${nom}</span> <span class="pending-status">${p.estado_pedido}</span></li>`;}).join(""):`<li><span class="pending-text">No hay pedidos pendientes</span></li>`;}const al=document.querySelector(".activity-list");if(al){const it=[];pedidosCache.slice(0,2).forEach(p=>it.push(`<li style="cursor:pointer;" onclick="document.querySelector([data-section=pedidos]).click()"><span class="activity-time">Pedido</span> <span class="activity-text">#${p.id_pedido} (${p.estado_pedido}) - $${parseFloat(p.total||0).toFixed(2)}</span></li>`));productosData.filter(x=>Number(x.stock)<=10).slice(0,2).forEach(pr=>it.push(`<li style="cursor:pointer;" onclick="document.querySelector([data-section=productos]).click()"><span class="activity-time" style="background:#fff3cd;color:#856404;">Stock Bajo</span> <span class="activity-text">${pr.nombre_producto} (Quedan ${pr.stock})</span></li>`));usuariosCache.slice(-2).forEach(u=>it.push(`<li style="cursor:pointer;" onclick="document.querySelector([data-section=usuarios]).click()"><span class="activity-time">Usuario</span> <span class="activity-text">${u.nombre_usuario} (${u.rol})</span></li>`));if(it.length)al.innerHTML=it.slice(0,6).join("");}}
 
-    const activityList = document.querySelector(".activity-list")
-    if (activityList) {
-      const items = []
-      pedidosCache.slice(0, 2).forEach((p) => {
-        items.push('<li><span class="activity-time">Pedido</span> <span class="activity-text">Pedido #' + p.id_pedido + ' (' + p.estado_pedido + ') - $' + Number.parseFloat(p.total || 0).toFixed(2) + '</span></li>')
-      })
-      usuariosCache.slice(-2).forEach((u) => {
-        items.push('<li><span class="activity-time">Usuario</span> <span class="activity-text">' + u.nombre_usuario + ' (' + u.rol + ')</span></li>')
-      })
-      productosData.slice(0, 2).forEach((prod) => {
-        items.push('<li><span class="activity-time">Producto</span> <span class="activity-text">' + prod.nombre_producto + ' (Stock: ' + prod.stock + ')</span></li>')
-      })
-      if (items.length > 0) {
-        activityList.innerHTML = items.slice(0, 5).join("")
-      }
-    }
-  }
-
-      
   // ========== INICIALIZACIÓN ==========
 
   function inicializarPanel() {
@@ -1058,7 +1026,7 @@ window.eliminarPedidosSeleccionados=async()=>{const ids=[...document.querySelect
     const primerNombre = (uActual.nombre_usuario || "Admin").trim().split(" ")[0];
     const headerNombre = document.getElementById("nombre-usuario");
     const headerAvatar = document.getElementById("header-avatar");
-    if (headerNombre) headerNombre.textContent = primerNombre;
+    if (headerNombre) headerNombre.textContent = primerNombre; const btnHP=document.getElementById("btn-header-perfil"); if(btnHP) btnHP.onclick=()=>cambiarSeccion("mi-perfil");
     if (headerAvatar) {
       headerAvatar.src = uActual.foto_perfil || "./images/logo sin fondo.png";
       headerAvatar.onerror = function () { this.src = "./images/logo sin fondo.png"; };
@@ -1086,7 +1054,7 @@ window.eliminarPedidosSeleccionados=async()=>{const ids=[...document.querySelect
     document.querySelectorAll(".dashboard-card").forEach((card, index) => {
       card.style.cursor = "pointer"
       card.addEventListener("click", () => {
-        const secciones = ["usuarios", "productos", "pedidos", "proveedores"]
+        const secciones = ["usuarios", "productos", "pedidos", "proveedores", "pedidos", "productos"]
         if (secciones[index]) {
           cambiarSeccion(secciones[index])
         }
