@@ -278,8 +278,83 @@ document.addEventListener("DOMContentLoaded", () => {
     })
   }
 
-  let paginaProductos=1;function cargarProductosTabla(productos,pag){const tabla=document.getElementById("lista-productos");if(!tabla)return;const tbody=tabla.querySelector("tbody");tbody.innerHTML="";if(!productos||!productos.length){tbody.innerHTML=`<tr><td colspan="9" style="text-align:center;padding:20px;color:#666;">No hay productos registrados</td></tr>`;return;}const porPag=10,totPag=Math.max(1,Math.ceil(productos.length/porPag));if(pag)paginaProductos=pag;if(paginaProductos>totPag)paginaProductos=totPag;const ini=(paginaProductos-1)*porPag,slice=productos.slice(ini,ini+porPag);slice.forEach(p=>{const tr=document.createElement("tr");tr.style.borderBottom="1px solid #eee";const imgH=p.imagen_producto?`<img src="${getImgUrl(p.imagen_producto)}" alt="Img" style="width:50px;height:50px;object-fit:cover;border-radius:5px;cursor:pointer;" onclick="mostrarImagenGrande('${getImgUrl(p.imagen_producto)}')">`:`<span style="color:#999;font-size:12px;">Sin imagen</span>`;const desc=p.descripcion_producto?.length>50?p.descripcion_producto.substring(0,50)+"...":(p.descripcion_producto||"Sin descripción");const st=Number(p.stock??0);const stBg=st>10?"#d4edda":(st>0?"#fff3cd":"#f8d7da");const stCol=st>10?"#155724":(st>0?"#856404":"#721c24");tr.innerHTML=`<td style="text-align:center;"><input type="checkbox" class="producto-checkbox" value="${p.id_producto}" onchange="actualizarSeleccion()"></td><td style="font-weight:bold;">${p.id_producto}</td><td style="text-align:center;">${imgH}</td><td style="font-weight:500;">${p.nombre_producto}</td><td style="font-size:13px;color:#666;" title="${p.descripcion_producto||""}">${desc}</td><td style="color:#8b4513;font-weight:bold;">${Number(p.precio||0).toLocaleString("es-AR",{minimumFractionDigits:2,maximumFractionDigits:2})}</td><td style="text-align:center;"><span style="background:${stBg};color:${stCol};padding:2px 8px;border-radius:12px;font-size:12px;">${p.stock}</span></td><td>${obtenerNombreCategoria(p.id_categoria,p.nombre_categoria)}</td><td style="text-align:center;"><div style="display:flex;gap:6px;justify-content:center;align-items:center;"><button onclick="verDetalleProducto(${p.id_producto})" title="Ver detalle" style="background:#17a2b8;color:#fff;border:none;padding:6px 9px;border-radius:5px;cursor:pointer;"><i class="fas fa-eye"></i></button><button class="btn-icon btn-editar" onclick="editarProducto(${p.id_producto})" title="Editar"><i class="fas fa-edit"></i></button><button class="btn-icon btn-eliminar" onclick="eliminarProducto(${p.id_producto})" title="Eliminar"><i class="fas fa-trash"></i></button></div></td>`;tbody.appendChild(tr);});let pg=document.getElementById("productos-paginacion");if(!pg){pg=document.createElement("div");pg.id="productos-paginacion";tabla.parentNode.appendChild(pg);}pg.style.cssText="display:flex;justify-content:space-between;align-items:center;padding:12px 4px;flex-wrap:wrap;gap:8px;";pg.innerHTML=`<span style="font-size:13px;color:#666;">Mostrando ${ini+1}-${Math.min(ini+porPag,productos.length)} de ${productos.length} productos</span><div style="display:flex;gap:6px;align-items:center;"><button ${paginaProductos<=1?"disabled":""} onclick="cargarProductosTabla(productosData,${paginaProductos-1})" style="padding:5px 10px;border:1px solid #ddd;background:#fff;border-radius:5px;cursor:pointer;">Anterior</button><span style="font-size:13px;font-weight:600;">Página ${paginaProductos} de ${totPag}</span><button ${paginaProductos>=totPag?"disabled":""} onclick="cargarProductosTabla(productosData,${paginaProductos+1})" style="padding:5px 10px;border:1px solid #ddd;background:#fff;border-radius:5px;cursor:pointer;">Siguiente</button></div>`;}
+  let paginaProductos=1;function cargarProductosTabla(productos,pag){const tabla=document.getElementById("lista-productos");if(!tabla)return;const tbody=tabla.querySelector("tbody");tbody.innerHTML="";if(!productos||!productos.length){tbody.innerHTML=`<tr><td colspan="9" style="text-align:center;padding:20px;color:#666;">No hay productos registrados</td></tr>`;return;}const porPag=10,totPag=Math.max(1,Math.ceil(productos.length/porPag));if(pag)paginaProductos=pag;if(paginaProductos>totPag)paginaProductos=totPag;const start=(paginaProductos-1)*porPag,slice=productos.slice(start,start+porPag);slice.forEach(p=>{const tr=document.createElement("tr");tr.style.borderBottom="1px solid #eee";const imgH=p.imagen_producto?`<img src="${getImgUrl(p.imagen_producto)}" alt="Img" style="width:50px;height:50px;object-fit:cover;border-radius:5px;cursor:pointer;" onclick="mostrarImagenGrande('${getImgUrl(p.imagen_producto)}')">`:`<span style="color:#999;font-size:12px;">Sin imagen</span>`;const desc=p.descripcion_producto?.length>50?p.descripcion_producto.substring(0,50)+"...":(p.descripcion_producto||"Sin descripción");const st=Number(p.stock??0);const stBg=st>10?"#d4edda":(st>0?"#fff3cd":"#f8d7da");const stCol=st>10?"#155724":(st>0?"#856404":"#721c24");tr.innerHTML=`<td style="text-align:center;"><input type="checkbox" class="producto-checkbox" value="${p.id_producto}" onchange="actualizarSeleccion()"></td><td style="font-weight:bold;">${p.id_producto}</td><td style="text-align:center;">${imgH}</td><td style="font-weight:500;">${p.nombre_producto}</td><td style="font-size:13px;color:#666;" title="${p.descripcion_producto||""}">${desc}</td><td style="color:#8b4513;font-weight:bold;">$${Number(p.precio||0).toLocaleString("es-AR",{minimumFractionDigits:2,maximumFractionDigits:2})}</td><td style="text-align:center;"><span style="background:${stBg};color:${stCol};padding:2px 8px;border-radius:12px;font-size:12px;">${p.stock}</span></td><td>${obtenerNombreCategoria(p.id_categoria,p.nombre_categoria)}</td><td style="text-align:center;"><div style="display:flex;gap:6px;justify-content:center;align-items:center;"><button onclick="verDetalleProducto(${p.id_producto})" title="Ver detalle" style="background:#17a2b8;color:#fff;border:none;padding:6px 9px;border-radius:5px;cursor:pointer;"><i class="fas fa-eye"></i></button><button class="btn-icon btn-editar" onclick="editarProducto(${p.id_producto})" title="Editar"><i class="fas fa-edit"></i></button><button class="btn-icon btn-eliminar" onclick="eliminarProducto(${p.id_producto})" title="Eliminar"><i class="fas fa-trash"></i></button></div></td>`;tbody.appendChild(tr);});let pg=document.getElementById("productos-paginacion");if(!pg){pg=document.createElement("div");pg.id="productos-paginacion";tabla.parentNode.appendChild(pg);}pg.style.cssText="display:flex;justify-content:space-between;align-items:center;padding:12px 4px;flex-wrap:wrap;gap:8px;";pg.innerHTML=`<span style="font-size:13px;color:#666;">Mostrando ${start+1}-${Math.min(start+porPag,productos.length)} de ${productos.length} productos</span><div style="display:flex;gap:6px;align-items:center;"><button ${paginaProductos<=1?"disabled":""} onclick="cargarProductosTabla(productosData,${paginaProductos-1})" style="padding:5px 10px;border:1px solid #ddd;background:#fff;border-radius:5px;cursor:pointer;">Anterior</button><span style="font-size:13px;font-weight:600;">Página ${paginaProductos} de ${totPag}</span><button ${paginaProductos>=totPag?"disabled":""} onclick="cargarProductosTabla(productosData,${paginaProductos+1})" style="padding:5px 10px;border:1px solid #ddd;background:#fff;border-radius:5px;cursor:pointer;">Siguiente</button></div>`;if(typeof actualizarBotonEliminarMultiples==="function")actualizarBotonEliminarMultiples();}
 
+  // ← PREVENIR ENVÍOS MÚLTIPLES
+  let enviandoFormulario = false
+
+  function guardarProducto(e) {
+    e.preventDefault()
+
+    // ← PREVENIR MÚLTIPLES ENVÍOS
+    if (enviandoFormulario) {
+      console.log("Ya se está enviando el formulario, ignorando...")
+      return
+    }
+
+    const formData = new FormData(formularioProducto)
+      if (!formData.get("categoria") && formData.get("id_categoria")) {
+      formData.append("categoria", formData.get("id_categoria"));
+      }
+      if (!formData.has("destacado")) formData.append("destacado", "0");
+    const submitBtn = btnGuardarProducto
+
+    enviandoFormulario = true
+    submitBtn.disabled = true
+    const textoOriginal = submitBtn.innerHTML
+    submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Guardando...'
+
+    // ← VERIFICAR SI ESTAMOS EDITANDO
+    let url, method
+    if (editandoProducto && productoEditandoId) {
+      url = `${API_URL}/productos/${productoEditandoId}`
+      method = "PUT"
+      console.log("EDITANDO producto ID:", productoEditandoId)
+    } else {
+      url = `${API_URL}/productos`
+      method = "POST"
+      console.log("CREANDO nuevo producto")
+    }
+
+    console.log("Enviando:", method, url)
+
+    const token = localStorage.getItem("token");
+    fetch(url, {
+      method,
+      headers: { Authorization: `Bearer ${token}` },
+      body: formData,
+    })
+    .then(async (res) => {
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        const msg = typeof data.error === "string" ? data.error : data.message || "Error HTTP " + res.status;
+        throw new Error(msg);
+      }
+      return data;
+    })
+      .then((data) => {
+        console.log("Datos recibidos:", data)
+
+        const mensaje = editandoProducto ? "Producto actualizado exitosamente" : "Producto creado exitosamente"
+
+        mostrarMensaje(`✅ ${mensaje}`, "exito")
+        ocultarFormularioProducto()
+
+        // ← RECARGAR PRODUCTOS DESPUÉS DE GUARDAR
+        setTimeout(() => {
+          cargarProductos()
+        }, 500)
+      })
+      .catch((error) => {
+        console.error("Error:", error)
+        mostrarMensaje(`❌ Error: ${error.error || error.message || "No se pudo guardar"}`, "error")
+      })
+      .finally(() => {
+        enviandoFormulario = false
+        submitBtn.disabled = false
+        submitBtn.innerHTML = textoOriginal
+      })
+  }
 
   // ========== FUNCIONES GLOBALES PARA SELECCIÓN MÚLTIPLE ==========
   window.seleccionarTodos = () => {
