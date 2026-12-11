@@ -1164,7 +1164,7 @@ function configurarPerfilAdmin() {
   if (emailEl) emailEl.textContent = u.email_usuario || "";
   if (rolEl) rolEl.textContent = `Rol: ${u.rol || "admin"}`;
   if (inNombre) inNombre.value = u.nombre_usuario || "";
-  if (inEmail) inEmail.value = u.email_usuario || "";
+  if (inEmail) inEmail.value = u.email_usuario || ""; const inTel=document.getElementById("editar-telefono"); if(inTel) inTel.value=u.telefono||""; const actualizarLinkWA=(tel)=>{const a=document.getElementById("link-whatsapp-admin"),s=document.getElementById("telefono-admin-txt");if(!a||!s)return;const num=(tel||"").replace(/\D/g,"");if(num){a.href="https://wa.me"+num;s.textContent=tel;a.style.display="inline-block";}else{a.style.display="none";}}; actualizarLinkWA(u.telefono);
   if (fotoEl) {
     fotoEl.src = u.foto_perfil || "./images/logo sin fondo.png";
     fotoEl.onerror = function () { this.src = "./images/logo sin fondo.png"; };
@@ -1204,7 +1204,7 @@ function configurarPerfilAdmin() {
     formEditar.addEventListener("submit", (e) => {
       e.preventDefault();
       const nombre_usuario = inNombre.value.trim();
-      const email_usuario = inEmail.value.trim();
+      const email_usuario = inEmail.value.trim(); const telefono = document.getElementById("editar-telefono")?.value.trim() || "";
 
       fetch(`${API_URL}/usuarios/${u.id_usuario}`, {
         method: "PATCH",
@@ -1213,7 +1213,7 @@ function configurarPerfilAdmin() {
       })
         .then((r) => r.json())
         .then(() => {
-          u = { ...u, nombre_usuario, email_usuario };
+          u = { ...u, nombre_usuario, email_usuario, telefono }; actualizarLinkWA(telefono);
           localStorage.setItem("usuario", JSON.stringify(u));
           if (nombreEl) nombreEl.textContent = nombre_usuario;
           if (emailEl) emailEl.textContent = email_usuario;
